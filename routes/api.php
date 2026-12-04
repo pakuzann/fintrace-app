@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\GoogleAuthController;
 use App\Http\Controllers\Api\PrivacyController;
 use Illuminate\Support\Facades\Route;
@@ -12,3 +12,4 @@ Route::get('auth/me', [GoogleAuthController::class, 'me'])->middleware('auth:san
 // Privacy Controls
 Route::post('privacy/revoke-gmail', [PrivacyController::class, 'revokeGmail']);
 Route::delete('privacy/delete-all-data', [PrivacyController::class, 'deleteAllData']);
+Route::post('sync/now', [SyncController::class, 'syncNow']);

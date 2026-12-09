@@ -9,11 +9,10 @@
         "php": "^8.3",
         "google/apiclient": "^2.20",
         "laravel/framework": "^13.17",
-<<<<<<< HEAD
+
         "laravel/socialite": "^5.33",
-=======
+
         "laravel/sanctum": "^4.0",
->>>>>>> 8358f144e290e81acceca669dd237b2c9893d224
         "laravel/tinker": "^3.0"
     },
     "require-dev": {

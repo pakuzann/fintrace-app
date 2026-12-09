@@ -2,10 +2,6 @@
 
 namespace App\Models;
 
-<<<<<<< HEAD
-use Database\Factories\UserFactory;
-=======
->>>>>>> 8358f144e290e81acceca669dd237b2c9893d224
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -49,31 +45,16 @@ class User extends Authenticatable
         ];
     }
 
-<<<<<<< HEAD
-    public function wallets()
-=======
     public function wallets(): HasMany
->>>>>>> 8358f144e290e81acceca669dd237b2c9893d224
     {
         return $this->hasMany(Wallet::class);
     }
 
-<<<<<<< HEAD
-    public function senderWhitelists()
-=======
     public function senderWhitelists(): HasMany
->>>>>>> 8358f144e290e81acceca669dd237b2c9893d224
     {
         return $this->hasMany(SenderWhitelist::class);
     }
 
-<<<<<<< HEAD
-    public function syncLogs()
-    {
-        return $this->hasMany(SyncLog::class);
-    }
-}
-=======
     public function syncLogs(): HasMany
     {
         return $this->hasMany(SyncLog::class);
@@ -83,5 +64,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Transaction::class);
     }
+
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
 }
->>>>>>> 8358f144e290e81acceca669dd237b2c9893d224

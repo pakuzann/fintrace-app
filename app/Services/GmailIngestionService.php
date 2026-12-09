@@ -12,7 +12,10 @@ class GmailIngestionService
 {
     private const GMAIL_API_BASE = 'https://gmail.googleapis.com/gmail/v1/users/me';
 
-    public function __construct(private GoogleTokenService $tokenService) {}
+    public function __construct(
+        private GoogleTokenService $tokenService,
+        private HybridParserService $hybridParser,
+    ) {}
 
     public function syncForUser(User $user, string $triggerType = 'scheduled'): SyncLog
     {
@@ -105,14 +108,14 @@ class GmailIngestionService
                 $matchedWhitelist->update(['last_synced_at' => now()]);
             }
 
-            // Catatan: $ingestedPayloads siap diteruskan ke AI Pre-processing & Hybrid Parser (Member 2)
+            $parserStats = $this->hybridParser->ingestPayloads($user, $ingestedPayloads);
             $user->update(['last_synced_at' => now()]);
 
             $syncLog->update([
                 'status' => 'success',
                 'emails_scanned' => $scanned,
-                'transactions_created' => count($ingestedPayloads),
-                'transactions_skipped' => $skipped,
+                'transactions_created' => $parserStats['created'],
+                'transactions_skipped' => $skipped + $parserStats['skipped'],
                 'finished_at' => now(),
             ]);
         } catch (Throwable $e) {

@@ -66,6 +66,18 @@ class User extends Authenticatable
         return $this->hasMany(Transaction::class);
     }
 
+    public function merchantRules(): HasMany
+    {
+        return $this->hasMany(MerchantRule::class);
+    }
+
+    public function weeklySummaries(): HasMany
+    {
+        return $this->hasMany(WeeklySummary::class);
+    }
+}
+
+
 
     public function categories(): HasMany
     {
@@ -74,3 +86,5 @@ class User extends Authenticatable
 
 
 }
+
+

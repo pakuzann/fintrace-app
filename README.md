@@ -42,3 +42,26 @@ Whitelisted Bank/E-Wallet Emails (Gmail API - gmail.readonly)
     ├── Internal Transfer Auto-Deduplication (e.g., Bank → E-Wallet Top-ups)
     ├── Confidence < 80% ──► Human-in-the-Loop AI Review Queue
     └── Weekly SQL Aggregation ──► Natural-Language AI Weekly Summary
+
+progress
+## Progress Proyek Fintrace (Update: 10 Desember 2026)
+
+### Sudah Selesai & Terverifikasi
+- [x] **Setup Lokal & Database:** Laravel 13 + PHP 8.3 (Herd), PostgreSQL (`fintrace_db`), Sanctum, dan seluruh migrasi database berjalan normal di `http://localhost:8000`.
+- [x] **Konfigurasi API:** `.env` dan `config/services.php` untuk Google OAuth & Gemini (`gemini-2.5-flash-lite`) sudah aktif di lokal dan aman dari GitHub Push Protection.
+- [x] **Git & Repository:** PR #1 (Models & Composer) dan PR #2 (`feat/member2-ai-pipeline` + resolusi konflik `User.php`) sudah merge ke `main`. Branch aktif sekarang: `feat/member2-api-analytics`.
+- [x] **Modul Member 1:** `GoogleAuthController`, `PrivacyController`, `WalletController`, `SenderWhitelistController`, `SyncController`, `GoogleTokenService`, dan `GmailIngestionService` sudah ada dan terhubung ke pipeline Member 2.
+- [x] **Member 2 — Tahap 1 & 2 (AI Pipeline):**
+  - Model `MerchantRule`, `WeeklySummary`, dan relasi di `User` selesai.
+  - `PiiMaskingService` (sensor nomor HP & OTP) selesai dan lolos uji Tinker.
+  - `HybridParserService` (Layer 1 Regex, Layer 2 Gemini fallback, `MerchantRule` matching, deduplikasi transfer internal ±15 menit, routing `pending_review`) selesai dan lolos uji Tinker untuk Layer 1 Regex.
+
+### Sedang Berjalan (Kode Sudah Ada, Belum Dites/Disimpan)
+- [ ] **Member 2 — Tahap 3A (API Controllers):** Kode `CategoryController`, `MerchantRuleController`, `TransactionController`, dan `ReviewQueueController` sudah siap, tinggal dipastikan tersimpan di VS Code dan dites.
+- [ ] **Member 2 — Tahap 3B (Weekly Analytics):** Kode `GenerateWeeklySummaryJob`, `WeeklySummaryController`, route di `routes/api.php`, dan scheduler di `routes/console.php` sudah siap, tinggal dipastikan tersimpan dan dites.
+
+### Belum Dikerjakan
+- [ ] **Testing End-to-End Member 2:** `php artisan route:list`, tes semua endpoint CRUD + `review-queue` + `weekly-summaries/generate`, dan uji live Gemini Layer 2 (email non-regex).
+- [ ] **Commit & Merge Tahap 3:** Push branch `feat/member2-api-analytics` dan buka Pull Request ke `main`.
+- [ ] **Modul Member 3:** Fitur/API untuk `budgets` dan `subscriptions` (tabel migrasi sudah ada, kode fitur belum dibuat).
+- [ ] **Frontend Web UI:** Antarmuka pengguna belum dibuat (progres saat ini murni backend REST API).

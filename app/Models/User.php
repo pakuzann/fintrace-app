@@ -75,16 +75,22 @@ class User extends Authenticatable
     {
         return $this->hasMany(WeeklySummary::class);
     }
-}
-
-
 
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
     }
+    public function budgets(): HasMany
+    {
+        return $this->hasMany(Budget::class);
+    }
 
-
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
 }
+
+
 
 

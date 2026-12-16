@@ -46,6 +46,13 @@ class MerchantRuleController extends Controller
             ], 422);
         }
 
+        $matchType = $validated['match_type'] ?? 'contains';
+        if ($matchType === 'regex' && ! $this->isValidRegex($validated['merchant_pattern'])) {
+            return response()->json([
+                'message' => 'Pola regex tidak valid.',
+            ], 422);
+        }
+
         $rule = MerchantRule::create([
             'user_id' => $userId,
             'category_id' => $validated['category_id'],
@@ -91,6 +98,14 @@ class MerchantRuleController extends Controller
             }
         }
 
+        $effectiveMatchType = $validated['match_type'] ?? $merchantRule->match_type;
+        $effectivePattern = $validated['merchant_pattern'] ?? $merchantRule->merchant_pattern;
+        if ($effectiveMatchType === 'regex' && ! $this->isValidRegex($effectivePattern)) {
+            return response()->json([
+                'message' => 'Pola regex tidak valid.',
+            ], 422);
+        }
+
         $merchantRule->update($validated);
 
         return response()->json([
@@ -112,5 +127,11 @@ class MerchantRuleController extends Controller
         return response()->json([
             'message' => 'Aturan merchant berhasil dihapus.',
         ]);
+
+        
+    }
+    private function isValidRegex(string $pattern): bool
+    {
+        return @preg_match('~' . str_replace('~', '\~', $pattern) . '~i', '') !== false;
     }
 }

@@ -45,19 +45,20 @@ class WeeklySummaryController extends Controller
             'week_end_date' => ['nullable', 'date', 'after_or_equal:week_start_date'],
         ]);
 
+        $timezone = config('app.timezone') === 'UTC' ? 'Asia/Jakarta' : config('app.timezone', 'Asia/Jakarta');
+
         $start = isset($validated['week_start_date'])
-            ? Carbon::parse($validated['week_start_date'])->toDateString()
-            : now()->startOfWeek(Carbon::MONDAY)->toDateString();
+            ? Carbon::parse($validated['week_start_date'], $timezone)->toDateString()
+            : now($timezone)->startOfWeek(Carbon::MONDAY)->toDateString();
 
         $end = isset($validated['week_end_date'])
-            ? Carbon::parse($validated['week_end_date'])->toDateString()
-            : Carbon::parse($start)->endOfWeek(Carbon::SUNDAY)->toDateString();
+            ? Carbon::parse($validated['week_end_date'], $timezone)->toDateString()
+            : Carbon::parse($start, $timezone)->endOfWeek(Carbon::SUNDAY)->toDateString();
 
         GenerateWeeklySummaryJob::dispatchSync($request->user()->id, $start, $end);
 
         $summary = WeeklySummary::where('user_id', $request->user()->id)
             ->whereDate('week_start_date', $start)
-            ->whereDate('week_end_date', $end)
             ->first();
 
         return response()->json([

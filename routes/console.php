@@ -1,5 +1,6 @@
 <?php
 
+use App\Jobs\GenerateWeeklySummaryJob;
 use App\Jobs\SyncUserGmailJob;
 use App\Models\User;
 use Illuminate\Support\Facades\Schedule;
@@ -12,3 +13,9 @@ Schedule::call(function () {
             }
         });
 })->everyThreeHours()->name('fintrace-gmail-auto-sync')->withoutOverlapping();
+
+Schedule::job(new GenerateWeeklySummaryJob())
+    ->weeklyOn(1, '07:00')
+    ->timezone('Asia/Jakarta')
+    ->name('fintrace-weekly-summary')
+    ->withoutOverlapping();

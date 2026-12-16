@@ -24,12 +24,14 @@ class GenerateWeeklySummaryJob implements ShouldQueue
 
     public function handle(): void
     {
+        $timezone = config('app.timezone') === 'UTC' ? 'Asia/Jakarta' : config('app.timezone', 'Asia/Jakarta');
+
         $start = $this->weekStartDate
-            ? Carbon::parse($this->weekStartDate)->startOfDay()
-            : now()->subWeek()->startOfWeek(Carbon::MONDAY)->startOfDay();
+            ? Carbon::parse($this->weekStartDate, $timezone)->startOfDay()
+            : now($timezone)->subWeek()->startOfWeek(Carbon::MONDAY)->startOfDay();
 
         $end = $this->weekEndDate
-            ? Carbon::parse($this->weekEndDate)->endOfDay()
+            ? Carbon::parse($this->weekEndDate, $timezone)->endOfDay()
             : $start->copy()->endOfWeek(Carbon::SUNDAY)->endOfDay();
 
         if ($this->userId !== null) {
@@ -67,6 +69,35 @@ class GenerateWeeklySummaryJob implements ShouldQueue
         $totalIncome = (float) ($totals->total_income ?? 0);
         $totalExpense = (float) ($totals->total_expense ?? 0);
         $txCount = (int) ($totals->transaction_count ?? 0);
+
+        // Hitung perbandingan Week-over-Week (minggu sebelumnya)
+        $prevStart = $start->copy()->subWeek();
+        $prevEnd = $end->copy()->subWeek();
+
+        $prevTotals = Transaction::query()
+            ->where('user_id', $user->id)
+            ->where('review_status', 'approved')
+            ->where('is_internal_transfer', false)
+            ->whereBetween('transaction_date', [$prevStart, $prevEnd])
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0) AS total_income,
+                COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS total_expense
+            ")
+            ->first();
+
+        $prevIncome = (float) ($prevTotals->total_income ?? 0);
+        $prevExpense = (float) ($prevTotals->total_expense ?? 0);
+
+        $weekOverWeek = [
+            'previous_week_start' => $prevStart->toDateString(),
+            'previous_week_end' => $prevEnd->toDateString(),
+            'previous_income' => $prevIncome,
+            'previous_expense' => $prevExpense,
+            'income_change_amount' => round($totalIncome - $prevIncome, 2),
+            'expense_change_amount' => round($totalExpense - $prevExpense, 2),
+            'income_change_percent' => $prevIncome > 0 ? round((($totalIncome - $prevIncome) / $prevIncome) * 100, 1) : null,
+            'expense_change_percent' => $prevExpense > 0 ? round((($totalExpense - $prevExpense) / $prevExpense) * 100, 1) : null,
+        ];
 
         $byCategory = (clone $baseQuery)
             ->leftJoin('categories', 'transactions.category_id', '=', 'categories.id')
@@ -109,7 +140,8 @@ class GenerateWeeklySummaryJob implements ShouldQueue
 
         $sqlAggregates = [
             'transaction_count' => $txCount,
-            'net_cashflow' => $totalIncome - $totalExpense,
+            'net_cashflow' => round($totalIncome - $totalExpense, 2),
+            'week_over_week' => $weekOverWeek,
             'by_category' => $byCategory,
             'top_expense_merchants' => $topMerchants,
         ];
@@ -122,13 +154,14 @@ class GenerateWeeklySummaryJob implements ShouldQueue
             $sqlAggregates
         );
 
+        // Sesuai unique(['user_id', 'week_start_date']) di migrasi
         WeeklySummary::updateOrCreate(
             [
                 'user_id' => $user->id,
                 'week_start_date' => $start->toDateString(),
-                'week_end_date' => $end->toDateString(),
             ],
             [
+                'week_end_date' => $end->toDateString(),
                 'total_income' => $totalIncome,
                 'total_expense' => $totalExpense,
                 'sql_aggregates' => $sqlAggregates,
@@ -149,8 +182,9 @@ class GenerateWeeklySummaryJob implements ShouldQueue
             return "Belum ada transaksi yang tercatat pada periode {$startDate} sampai {$endDate}.";
         }
 
-        $apiKey = config('services.gemini.api_key');
-        $model = config('services.gemini.model', 'gemini-2.5-flash-lite');
+        $apiKey = (string) config('services.gemini.api_key', '');
+        $model = (string) config('services.gemini.model', 'gemini-3.5-flash-lite');
+        $endpoint = rtrim((string) config('services.gemini.endpoint', 'https://generativelanguage.googleapis.com/v1beta/models/'), '/');
 
         $fallback = sprintf(
             'Periode %s s.d. %s: total pemasukan Rp %s dan pengeluaran Rp %s (%d transaksi).',
@@ -161,7 +195,7 @@ class GenerateWeeklySummaryJob implements ShouldQueue
             $aggregates['transaction_count']
         );
 
-        if (empty($apiKey)) {
+        if ($apiKey === '' || str_starts_with($apiKey, 'your-')) {
             return $fallback;
         }
 
@@ -171,6 +205,7 @@ class GenerateWeeklySummaryJob implements ShouldQueue
             'total_expense_idr' => $totalExpense,
             'net_cashflow_idr' => $aggregates['net_cashflow'],
             'transaction_count' => $aggregates['transaction_count'],
+            'week_over_week' => $aggregates['week_over_week'],
             'by_category' => $aggregates['by_category'],
             'top_expense_merchants' => $aggregates['top_expense_merchants'],
         ], JSON_UNESCAPED_UNICODE);
@@ -179,7 +214,7 @@ class GenerateWeeklySummaryJob implements ShouldQueue
 Kamu adalah asisten keuangan pribadi Fintrace. Buat ringkasan mingguan singkat dalam bahasa Indonesia (maksimal 3 kalimat) berdasarkan data SQL terverifikasi berikut.
 Aturan ketat:
 - Gunakan HANYA angka yang ada di data JSON di bawah, jangan mengarang angka baru.
-- Sebutkan perbandingan pemasukan vs pengeluaran dan pos pengeluaran terbesar jika ada.
+- Sebutkan perbandingan pemasukan vs pengeluaran, perubahan dibanding minggu lalu jika data previous_expense > 0, dan pos pengeluaran terbesar jika ada.
 - Akhiri dengan 1 saran praktis singkat.
 
 Data:
@@ -187,9 +222,9 @@ Data:
 PROMPT;
 
         try {
-            $response = Http::timeout(20)->post(
-                "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
-                [
+            $response = Http::timeout(20)
+                ->withHeaders(['x-goog-api-key' => $apiKey])
+                ->post("{$endpoint}/{$model}:generateContent", [
                     'contents' => [
                         [
                             'parts' => [
@@ -197,14 +232,18 @@ PROMPT;
                             ],
                         ],
                     ],
-                ]
-            );
+                ]);
 
             if ($response->successful()) {
                 $text = data_get($response->json(), 'candidates.0.content.parts.0.text');
                 if (is_string($text) && trim($text) !== '') {
                     return trim($text);
                 }
+            } else {
+                Log::warning('Gemini weekly narrative HTTP error.', [
+                    'status' => $response->status(),
+                    'body' => mb_substr($response->body(), 0, 300),
+                ]);
             }
         } catch (\Throwable $e) {
             Log::warning('Gemini weekly narrative gagal, pakai fallback.', [

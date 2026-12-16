@@ -38,7 +38,7 @@ class ReviewQueueController extends Controller
         $validated = $request->validate([
             'wallet_id' => ['sometimes', 'integer', 'exists:wallets,id'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'type' => ['sometimes', Rule::in(['income', 'expense'])],
+            'type' => ['sometimes', Rule::in(['income', 'expense', 'transfer'])], // <--- DIUBAH
             'amount' => ['sometimes', 'numeric', 'min:0.01'],
             'merchant_name' => ['sometimes', 'string', 'max:255'],
             'description' => ['nullable', 'string'],

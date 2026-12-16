@@ -23,7 +23,8 @@ class TransactionController extends Controller
             $query->where('review_status', 'approved');
         }
 
-        if ($request->filled('type') && in_array($request->type, ['income', 'expense'], true)) {
+        // <--- DIUBAH (1): tambah 'transfer'
+        if ($request->filled('type') && in_array($request->type, ['income', 'expense', 'transfer'], true)) {
             $query->where('type', $request->type);
         }
 
@@ -43,11 +44,12 @@ class TransactionController extends Controller
             $query->whereDate('transaction_date', '<=', $request->date_to);
         }
 
+        // <--- DIUBAH (2): ganti ilike jadi LOWER(...) LIKE agar jalan di PostgreSQL & SQLite
         if ($request->filled('search')) {
-            $keyword = $request->search;
+            $keyword = '%' . mb_strtolower($request->search) . '%';
             $query->where(function ($q) use ($keyword) {
-                $q->where('merchant_name', 'ilike', "%{$keyword}%")
-                  ->orWhere('description', 'ilike', "%{$keyword}%");
+                $q->whereRaw('LOWER(merchant_name) LIKE ?', [$keyword])
+                  ->orWhereRaw('LOWER(description) LIKE ?', [$keyword]);
             });
         }
 
@@ -68,7 +70,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'wallet_id' => ['required', 'integer', 'exists:wallets,id'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'type' => ['required', Rule::in(['income', 'expense'])],
+            'type' => ['required', Rule::in(['income', 'expense', 'transfer'])], // <--- DIUBAH (3)
             'amount' => ['required', 'numeric', 'min:0.01'],
             'merchant_name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
@@ -149,7 +151,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'wallet_id' => ['sometimes', 'required', 'integer', 'exists:wallets,id'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'type' => ['sometimes', 'required', Rule::in(['income', 'expense'])],
+            'type' => ['sometimes', 'required', Rule::in(['income', 'expense', 'transfer'])], // <--- DIUBAH (4)
             'amount' => ['sometimes', 'required', 'numeric', 'min:0.01'],
             'merchant_name' => ['sometimes', 'required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],

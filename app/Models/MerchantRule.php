@@ -40,7 +40,7 @@ class MerchantRule extends Model
 
         return match ($this->match_type) {
             'exact' => strcasecmp(trim($merchant), trim($this->merchant_pattern)) === 0,
-            'regex' => @preg_match('/' . $this->merchant_pattern . '/i', $merchant) === 1,
+            'regex' => @preg_match('~' . str_replace('~', '\~', $this->merchant_pattern) . '~i', $merchant) === 1,
             default => str_contains(strtoupper($merchant), strtoupper($this->merchant_pattern)),
         };
     }

@@ -53,10 +53,10 @@ class GenerateWeeklySummaryJob implements ShouldQueue
     private function generateForUser(User $user, Carbon $start, Carbon $end): void
     {
         $baseQuery = Transaction::query()
-            ->where('user_id', $user->id)
-            ->where('review_status', 'approved')
-            ->where('is_internal_transfer', false)
-            ->whereBetween('transaction_date', [$start, $end]);
+            ->where('transactions.user_id', $user->id)
+            ->where('transactions.review_status', 'approved')
+            ->where('transactions.is_internal_transfer', false)
+            ->whereBetween('transactions.transaction_date', [$start, $end]);
 
         $totals = (clone $baseQuery)
             ->selectRaw("

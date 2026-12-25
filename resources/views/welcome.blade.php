@@ -1,223 +1,2408 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Fintrace — Trace Every Rupiah Automatically</title>
+  <meta name="description" content="Hubungkan Gmail secara read-only untuk mencatat transaksi bank & e-wallet otomatis, sensor PII sebelum AI, dan audit arus kas dengan Gemini AI." />
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+  <!-- Inter Variable Font (opsz 14..32, wght 100..900) + JetBrains Mono for Finance HUD -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-        @fonts
+  <!-- Entrance animation arm script (runs before first paint, failsafe after 5s) -->
+  <script>
+    (function () {
+      try {
+        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          var root = document.documentElement;
+          root.classList.add('intro');
+          setTimeout(function () {
+            root.classList.remove('intro');
+            root.classList.remove('intro-play');
+          }, 5000);
+        }
+      } catch (_) {}
+    })();
+  </script>
 
-        <!-- Styles / Scripts -->
-        @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
-        @else
-            <style>
-                /*! tailwindcss v4.0.7 | MIT License | https://tailwindcss.com */ @layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:inline))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-rotate-x:initial;--tw-rotate-y:initial;--tw-rotate-z:initial;--tw-skew-x:initial;--tw-skew-y:initial;--tw-space-x-reverse:0;--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000;--tw-blur:initial;--tw-brightness:initial;--tw-contrast:initial;--tw-grayscale:initial;--tw-hue-rotate:initial;--tw-invert:initial;--tw-opacity:initial;--tw-saturate:initial;--tw-sepia:initial;--tw-drop-shadow:initial;--tw-drop-shadow-color:initial;--tw-drop-shadow-alpha:100%;--tw-drop-shadow-size:initial;--tw-duration:initial;--tw-ease:initial;--tw-content:""}}}@layer theme{:root,:host{--font-sans:"Instrument Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--font-serif:ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-red-50:oklch(97.1% .013 17.38);--color-red-100:oklch(93.6% .032 17.717);--color-red-200:oklch(88.5% .062 18.334);--color-red-300:oklch(80.8% .114 19.571);--color-red-400:oklch(70.4% .191 22.216);--color-red-500:oklch(63.7% .237 25.331);--color-red-600:oklch(57.7% .245 27.325);--color-red-700:oklch(50.5% .213 27.518);--color-red-800:oklch(44.4% .177 26.899);--color-red-900:oklch(39.6% .141 25.723);--color-red-950:oklch(25.8% .092 26.042);--color-orange-50:oklch(98% .016 73.684);--color-orange-100:oklch(95.4% .038 75.164);--color-orange-200:oklch(90.1% .076 70.697);--color-orange-300:oklch(83.7% .128 66.29);--color-orange-400:oklch(75% .183 55.934);--color-orange-500:oklch(70.5% .213 47.604);--color-orange-600:oklch(64.6% .222 41.116);--color-orange-700:oklch(55.3% .195 38.402);--color-orange-800:oklch(47% .157 37.304);--color-orange-900:oklch(40.8% .123 38.172);--color-orange-950:oklch(26.6% .079 36.259);--color-amber-50:oklch(98.7% .022 95.277);--color-amber-100:oklch(96.2% .059 95.617);--color-amber-200:oklch(92.4% .12 95.746);--color-amber-300:oklch(87.9% .169 91.605);--color-amber-400:oklch(82.8% .189 84.429);--color-amber-500:oklch(76.9% .188 70.08);--color-amber-600:oklch(66.6% .179 58.318);--color-amber-700:oklch(55.5% .163 48.998);--color-amber-800:oklch(47.3% .137 46.201);--color-amber-900:oklch(41.4% .112 45.904);--color-amber-950:oklch(27.9% .077 45.635);--color-yellow-50:oklch(98.7% .026 102.212);--color-yellow-100:oklch(97.3% .071 103.193);--color-yellow-200:oklch(94.5% .129 101.54);--color-yellow-300:oklch(90.5% .182 98.111);--color-yellow-400:oklch(85.2% .199 91.936);--color-yellow-500:oklch(79.5% .184 86.047);--color-yellow-600:oklch(68.1% .162 75.834);--color-yellow-700:oklch(55.4% .135 66.442);--color-yellow-800:oklch(47.6% .114 61.907);--color-yellow-900:oklch(42.1% .095 57.708);--color-yellow-950:oklch(28.6% .066 53.813);--color-lime-50:oklch(98.6% .031 120.757);--color-lime-100:oklch(96.7% .067 122.328);--color-lime-200:oklch(93.8% .127 124.321);--color-lime-300:oklch(89.7% .196 126.665);--color-lime-400:oklch(84.1% .238 128.85);--color-lime-500:oklch(76.8% .233 130.85);--color-lime-600:oklch(64.8% .2 131.684);--color-lime-700:oklch(53.2% .157 131.589);--color-lime-800:oklch(45.3% .124 130.933);--color-lime-900:oklch(40.5% .101 131.063);--color-lime-950:oklch(27.4% .072 132.109);--color-green-50:oklch(98.2% .018 155.826);--color-green-100:oklch(96.2% .044 156.743);--color-green-200:oklch(92.5% .084 155.995);--color-green-300:oklch(87.1% .15 154.449);--color-green-400:oklch(79.2% .209 151.711);--color-green-500:oklch(72.3% .219 149.579);--color-green-600:oklch(62.7% .194 149.214);--color-green-700:oklch(52.7% .154 150.069);--color-green-800:oklch(44.8% .119 151.328);--color-green-900:oklch(39.3% .095 152.535);--color-green-950:oklch(26.6% .065 152.934);--color-emerald-50:oklch(97.9% .021 166.113);--color-emerald-100:oklch(95% .052 163.051);--color-emerald-200:oklch(90.5% .093 164.15);--color-emerald-300:oklch(84.5% .143 164.978);--color-emerald-400:oklch(76.5% .177 163.223);--color-emerald-500:oklch(69.6% .17 162.48);--color-emerald-600:oklch(59.6% .145 163.225);--color-emerald-700:oklch(50.8% .118 165.612);--color-emerald-800:oklch(43.2% .095 166.913);--color-emerald-900:oklch(37.8% .077 168.94);--color-emerald-950:oklch(26.2% .051 172.552);--color-teal-50:oklch(98.4% .014 180.72);--color-teal-100:oklch(95.3% .051 180.801);--color-teal-200:oklch(91% .096 180.426);--color-teal-300:oklch(85.5% .138 181.071);--color-teal-400:oklch(77.7% .152 181.912);--color-teal-500:oklch(70.4% .14 182.503);--color-teal-600:oklch(60% .118 184.704);--color-teal-700:oklch(51.1% .096 186.391);--color-teal-800:oklch(43.7% .078 188.216);--color-teal-900:oklch(38.6% .063 188.416);--color-teal-950:oklch(27.7% .046 192.524);--color-cyan-50:oklch(98.4% .019 200.873);--color-cyan-100:oklch(95.6% .045 203.388);--color-cyan-200:oklch(91.7% .08 205.041);--color-cyan-300:oklch(86.5% .127 207.078);--color-cyan-400:oklch(78.9% .154 211.53);--color-cyan-500:oklch(71.5% .143 215.221);--color-cyan-600:oklch(60.9% .126 221.723);--color-cyan-700:oklch(52% .105 223.128);--color-cyan-800:oklch(45% .085 224.283);--color-cyan-900:oklch(39.8% .07 227.392);--color-cyan-950:oklch(30.2% .056 229.695);--color-sky-50:oklch(97.7% .013 236.62);--color-sky-100:oklch(95.1% .026 236.824);--color-sky-200:oklch(90.1% .058 230.902);--color-sky-300:oklch(82.8% .111 230.318);--color-sky-400:oklch(74.6% .16 232.661);--color-sky-500:oklch(68.5% .169 237.323);--color-sky-600:oklch(58.8% .158 241.966);--color-sky-700:oklch(50% .134 242.749);--color-sky-800:oklch(44.3% .11 240.79);--color-sky-900:oklch(39.1% .09 240.876);--color-sky-950:oklch(29.3% .066 243.157);--color-blue-50:oklch(97% .014 254.604);--color-blue-100:oklch(93.2% .032 255.585);--color-blue-200:oklch(88.2% .059 254.128);--color-blue-300:oklch(80.9% .105 251.813);--color-blue-400:oklch(70.7% .165 254.624);--color-blue-500:oklch(62.3% .214 259.815);--color-blue-600:oklch(54.6% .245 262.881);--color-blue-700:oklch(48.8% .243 264.376);--color-blue-800:oklch(42.4% .199 265.638);--color-blue-900:oklch(37.9% .146 265.522);--color-blue-950:oklch(28.2% .091 267.935);--color-indigo-50:oklch(96.2% .018 272.314);--color-indigo-100:oklch(93% .034 272.788);--color-indigo-200:oklch(87% .065 274.039);--color-indigo-300:oklch(78.5% .115 274.713);--color-indigo-400:oklch(67.3% .182 276.935);--color-indigo-500:oklch(58.5% .233 277.117);--color-indigo-600:oklch(51.1% .262 276.966);--color-indigo-700:oklch(45.7% .24 277.023);--color-indigo-800:oklch(39.8% .195 277.366);--color-indigo-900:oklch(35.9% .144 278.697);--color-indigo-950:oklch(25.7% .09 281.288);--color-violet-50:oklch(96.9% .016 293.756);--color-violet-100:oklch(94.3% .029 294.588);--color-violet-200:oklch(89.4% .057 293.283);--color-violet-300:oklch(81.1% .111 293.571);--color-violet-400:oklch(70.2% .183 293.541);--color-violet-500:oklch(60.6% .25 292.717);--color-violet-600:oklch(54.1% .281 293.009);--color-violet-700:oklch(49.1% .27 292.581);--color-violet-800:oklch(43.2% .232 292.759);--color-violet-900:oklch(38% .189 293.745);--color-violet-950:oklch(28.3% .141 291.089);--color-purple-50:oklch(97.7% .014 308.299);--color-purple-100:oklch(94.6% .033 307.174);--color-purple-200:oklch(90.2% .063 306.703);--color-purple-300:oklch(82.7% .119 306.383);--color-purple-400:oklch(71.4% .203 305.504);--color-purple-500:oklch(62.7% .265 303.9);--color-purple-600:oklch(55.8% .288 302.321);--color-purple-700:oklch(49.6% .265 301.924);--color-purple-800:oklch(43.8% .218 303.724);--color-purple-900:oklch(38.1% .176 304.987);--color-purple-950:oklch(29.1% .149 302.717);--color-fuchsia-50:oklch(97.7% .017 320.058);--color-fuchsia-100:oklch(95.2% .037 318.852);--color-fuchsia-200:oklch(90.3% .076 319.62);--color-fuchsia-300:oklch(83.3% .145 321.434);--color-fuchsia-400:oklch(74% .238 322.16);--color-fuchsia-500:oklch(66.7% .295 322.15);--color-fuchsia-600:oklch(59.1% .293 322.896);--color-fuchsia-700:oklch(51.8% .253 323.949);--color-fuchsia-800:oklch(45.2% .211 324.591);--color-fuchsia-900:oklch(40.1% .17 325.612);--color-fuchsia-950:oklch(29.3% .136 325.661);--color-pink-50:oklch(97.1% .014 343.198);--color-pink-100:oklch(94.8% .028 342.258);--color-pink-200:oklch(89.9% .061 343.231);--color-pink-300:oklch(82.3% .12 346.018);--color-pink-400:oklch(71.8% .202 349.761);--color-pink-500:oklch(65.6% .241 354.308);--color-pink-600:oklch(59.2% .249 .584);--color-pink-700:oklch(52.5% .223 3.958);--color-pink-800:oklch(45.9% .187 3.815);--color-pink-900:oklch(40.8% .153 2.432);--color-pink-950:oklch(28.4% .109 3.907);--color-rose-50:oklch(96.9% .015 12.422);--color-rose-100:oklch(94.1% .03 12.58);--color-rose-200:oklch(89.2% .058 10.001);--color-rose-300:oklch(81% .117 11.638);--color-rose-400:oklch(71.2% .194 13.428);--color-rose-500:oklch(64.5% .246 16.439);--color-rose-600:oklch(58.6% .253 17.585);--color-rose-700:oklch(51.4% .222 16.935);--color-rose-800:oklch(45.5% .188 13.697);--color-rose-900:oklch(41% .159 10.272);--color-rose-950:oklch(27.1% .105 12.094);--color-slate-50:oklch(98.4% .003 247.858);--color-slate-100:oklch(96.8% .007 247.896);--color-slate-200:oklch(92.9% .013 255.508);--color-slate-300:oklch(86.9% .022 252.894);--color-slate-400:oklch(70.4% .04 256.788);--color-slate-500:oklch(55.4% .046 257.417);--color-slate-600:oklch(44.6% .043 257.281);--color-slate-700:oklch(37.2% .044 257.287);--color-slate-800:oklch(27.9% .041 260.031);--color-slate-900:oklch(20.8% .042 265.755);--color-slate-950:oklch(12.9% .042 264.695);--color-gray-50:oklch(98.5% .002 247.839);--color-gray-100:oklch(96.7% .003 264.542);--color-gray-200:oklch(92.8% .006 264.531);--color-gray-300:oklch(87.2% .01 258.338);--color-gray-400:oklch(70.7% .022 261.325);--color-gray-500:oklch(55.1% .027 264.364);--color-gray-600:oklch(44.6% .03 256.802);--color-gray-700:oklch(37.3% .034 259.733);--color-gray-800:oklch(27.8% .033 256.848);--color-gray-900:oklch(21% .034 264.665);--color-gray-950:oklch(13% .028 261.692);--color-zinc-50:oklch(98.5% 0 0);--color-zinc-100:oklch(96.7% .001 286.375);--color-zinc-200:oklch(92% .004 286.32);--color-zinc-300:oklch(87.1% .006 286.286);--color-zinc-400:oklch(70.5% .015 286.067);--color-zinc-500:oklch(55.2% .016 285.938);--color-zinc-600:oklch(44.2% .017 285.786);--color-zinc-700:oklch(37% .013 285.805);--color-zinc-800:oklch(27.4% .006 286.033);--color-zinc-900:oklch(21% .006 285.885);--color-zinc-950:oklch(14.1% .005 285.823);--color-neutral-50:oklch(98.5% 0 0);--color-neutral-100:oklch(97% 0 0);--color-neutral-200:oklch(92.2% 0 0);--color-neutral-300:oklch(87% 0 0);--color-neutral-400:oklch(70.8% 0 0);--color-neutral-500:oklch(55.6% 0 0);--color-neutral-600:oklch(43.9% 0 0);--color-neutral-700:oklch(37.1% 0 0);--color-neutral-800:oklch(26.9% 0 0);--color-neutral-900:oklch(20.5% 0 0);--color-neutral-950:oklch(14.5% 0 0);--color-stone-50:oklch(98.5% .001 106.423);--color-stone-100:oklch(97% .001 106.424);--color-stone-200:oklch(92.3% .003 48.717);--color-stone-300:oklch(86.9% .005 56.366);--color-stone-400:oklch(70.9% .01 56.259);--color-stone-500:oklch(55.3% .013 58.071);--color-stone-600:oklch(44.4% .011 73.639);--color-stone-700:oklch(37.4% .01 67.558);--color-stone-800:oklch(26.8% .007 34.298);--color-stone-900:oklch(21.6% .006 56.043);--color-stone-950:oklch(14.7% .004 49.25);--color-black:#000;--color-white:#fff;--spacing:.25rem;--breakpoint-sm:40rem;--breakpoint-md:48rem;--breakpoint-lg:64rem;--breakpoint-xl:80rem;--breakpoint-2xl:96rem;--container-3xs:16rem;--container-2xs:18rem;--container-xs:20rem;--container-sm:24rem;--container-md:28rem;--container-lg:32rem;--container-xl:36rem;--container-2xl:42rem;--container-3xl:48rem;--container-4xl:56rem;--container-5xl:64rem;--container-6xl:72rem;--container-7xl:80rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height: 1.5 ;--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--text-3xl:1.875rem;--text-3xl--line-height: 1.2 ;--text-4xl:2.25rem;--text-4xl--line-height:calc(2.5 / 2.25);--text-5xl:3rem;--text-5xl--line-height:1;--text-6xl:3.75rem;--text-6xl--line-height:1;--text-7xl:4.5rem;--text-7xl--line-height:1;--text-8xl:6rem;--text-8xl--line-height:1;--text-9xl:8rem;--text-9xl--line-height:1;--font-weight-thin:100;--font-weight-extralight:200;--font-weight-light:300;--font-weight-normal:400;--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--font-weight-extrabold:800;--font-weight-black:900;--tracking-tighter:-.05em;--tracking-tight:-.025em;--tracking-normal:0em;--tracking-wide:.025em;--tracking-wider:.05em;--tracking-widest:.1em;--leading-tight:1.25;--leading-snug:1.375;--leading-normal:1.5;--leading-relaxed:1.625;--leading-loose:2;--radius-xs:.125rem;--radius-sm:.25rem;--radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--radius-2xl:1rem;--radius-3xl:1.5rem;--radius-4xl:2rem;--shadow-2xs:0 1px #0000000d;--shadow-xs:0 1px 2px 0 #0000000d;--shadow-sm:0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a;--shadow-md:0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;--shadow-lg:0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;--shadow-xl:0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a;--shadow-2xl:0 25px 50px -12px #00000040;--inset-shadow-2xs:inset 0 1px #0000000d;--inset-shadow-xs:inset 0 1px 1px #0000000d;--inset-shadow-sm:inset 0 2px 4px #0000000d;--drop-shadow-xs:0 1px 1px #0000000d;--drop-shadow-sm:0 1px 2px #00000026;--drop-shadow-md:0 3px 3px #0000001f;--drop-shadow-lg:0 4px 4px #00000026;--drop-shadow-xl:0 9px 7px #0000001a;--drop-shadow-2xl:0 25px 25px #00000026;--ease-in:cubic-bezier(.4, 0, 1, 1);--ease-out:cubic-bezier(0, 0, .2, 1);--ease-in-out:cubic-bezier(.4, 0, .2, 1);--animate-spin:spin 1s linear infinite;--animate-ping:ping 1s cubic-bezier(0, 0, .2, 1) infinite;--animate-pulse:pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;--animate-bounce:bounce 1s infinite;--blur-xs:4px;--blur-sm:8px;--blur-md:12px;--blur-lg:16px;--blur-xl:24px;--blur-2xl:40px;--blur-3xl:64px;--perspective-dramatic:100px;--perspective-near:300px;--perspective-normal:500px;--perspective-midrange:800px;--perspective-distant:1200px;--aspect-video:16 / 9;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono)}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring{outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab,red,red)){::placeholder{color:color-mix(in oklab,currentcolor 50%,transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.static{position:static}.inset-0{inset:calc(var(--spacing) * 0)}.start{inset-inline-start:var(--spacing)}.top-0{top:calc(var(--spacing) * 0)}.right-0{right:calc(var(--spacing) * 0)}.container{width:100%}@media(min-width:40rem){.container{max-width:40rem}}@media(min-width:48rem){.container{max-width:48rem}}@media(min-width:64rem){.container{max-width:64rem}}@media(min-width:80rem){.container{max-width:80rem}}@media(min-width:96rem){.container{max-width:96rem}}.mx-auto{margin-inline:auto}.-mt-\[6\.6rem\]{margin-top:-6.6rem}.-mt-px{margin-top:-1px}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-6{margin-top:calc(var(--spacing) * 6)}.mt-8{margin-top:calc(var(--spacing) * 8)}.mr-2{margin-right:calc(var(--spacing) * 2)}.-mb-px{margin-bottom:-1px}.mb-1{margin-bottom:calc(var(--spacing) * 1)}.mb-2{margin-bottom:calc(var(--spacing) * 2)}.mb-4{margin-bottom:calc(var(--spacing) * 4)}.mb-6{margin-bottom:calc(var(--spacing) * 6)}.-ml-8{margin-left:calc(var(--spacing) * -8)}.-ml-px{margin-left:-1px}.ml-1{margin-left:calc(var(--spacing) * 1)}.ml-2{margin-left:calc(var(--spacing) * 2)}.ml-4{margin-left:calc(var(--spacing) * 4)}.ml-12{margin-left:calc(var(--spacing) * 12)}.contents{display:contents}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.table{display:table}.aspect-\[335\/364\]{aspect-ratio:335/364}.h-1{height:calc(var(--spacing) * 1)}.h-1\.5{height:calc(var(--spacing) * 1.5)}.h-2{height:calc(var(--spacing) * 2)}.h-2\.5{height:calc(var(--spacing) * 2.5)}.h-3{height:calc(var(--spacing) * 3)}.h-3\.5{height:calc(var(--spacing) * 3.5)}.h-5{height:calc(var(--spacing) * 5)}.h-8{height:calc(var(--spacing) * 8)}.h-14{height:calc(var(--spacing) * 14)}.h-14\.5{height:calc(var(--spacing) * 14.5)}.h-16{height:calc(var(--spacing) * 16)}.min-h-screen{min-height:100vh}.w-1{width:calc(var(--spacing) * 1)}.w-1\.5{width:calc(var(--spacing) * 1.5)}.w-2{width:calc(var(--spacing) * 2)}.w-2\.5{width:calc(var(--spacing) * 2.5)}.w-3{width:calc(var(--spacing) * 3)}.w-3\.5{width:calc(var(--spacing) * 3.5)}.w-5{width:calc(var(--spacing) * 5)}.w-8{width:calc(var(--spacing) * 8)}.w-\[438px\]{width:438px}.w-auto{width:auto}.w-full{width:100%}.max-w-6xl{max-width:var(--container-6xl)}.max-w-\[335px\]{max-width:335px}.max-w-none{max-width:none}.max-w-xl{max-width:var(--container-xl)}.flex-1{flex:1}.shrink-0{flex-shrink:0}.translate-y-0{--tw-translate-y:calc(var(--spacing) * 0);translate:var(--tw-translate-x) var(--tw-translate-y)}.transform{transform:var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,) var(--tw-skew-x,) var(--tw-skew-y,)}.cursor-default{cursor:default}.cursor-not-allowed{cursor:not-allowed}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-col-reverse{flex-direction:column-reverse}.items-center{align-items:center}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.justify-items-center{justify-items:center}.gap-2{gap:calc(var(--spacing) * 2)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}:where(.space-x-1>:not(:last-child)){--tw-space-x-reverse:0;margin-inline-start:calc(calc(var(--spacing) * 1) * var(--tw-space-x-reverse));margin-inline-end:calc(calc(var(--spacing) * 1) * calc(1 - var(--tw-space-x-reverse)))}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:3.40282e38px}.rounded-md{border-radius:var(--radius-md)}.rounded-sm{border-radius:var(--radius-sm)}.rounded-t-lg{border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg)}.rounded-l-md{border-top-left-radius:var(--radius-md);border-bottom-left-radius:var(--radius-md)}.rounded-r-md{border-top-right-radius:var(--radius-md);border-bottom-right-radius:var(--radius-md)}.rounded-br-lg{border-bottom-right-radius:var(--radius-lg)}.rounded-bl-lg{border-bottom-left-radius:var(--radius-lg)}.border{border-style:var(--tw-border-style);border-width:1px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-r{border-right-style:var(--tw-border-style);border-right-width:1px}.border-\[\#19140035\]{border-color:#19140035}.border-\[\#e3e3e0\]{border-color:#e3e3e0}.border-black{border-color:var(--color-black)}.border-gray-200{border-color:var(--color-gray-200)}.border-gray-300{border-color:var(--color-gray-300)}.border-gray-400{border-color:var(--color-gray-400)}.border-transparent{border-color:#0000}.bg-\[\#1b1b18\]{background-color:#1b1b18}.bg-\[\#FDFDFC\]{background-color:#fdfdfc}.bg-\[\#dbdbd7\]{background-color:#dbdbd7}.bg-\[\#fff2f2\]{background-color:#fff2f2}.bg-gray-100{background-color:var(--color-gray-100)}.bg-gray-200{background-color:var(--color-gray-200)}.bg-white{background-color:var(--color-white)}.p-6{padding:calc(var(--spacing) * 6)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-4{padding-inline:calc(var(--spacing) * 4)}.px-5{padding-inline:calc(var(--spacing) * 5)}.px-6{padding-inline:calc(var(--spacing) * 6)}.py-1{padding-block:calc(var(--spacing) * 1)}.py-1\.5{padding-block:calc(var(--spacing) * 1.5)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-4{padding-block:calc(var(--spacing) * 4)}.pt-8{padding-top:calc(var(--spacing) * 8)}.pb-6{padding-bottom:calc(var(--spacing) * 6)}.pb-12{padding-bottom:calc(var(--spacing) * 12)}.text-center{text-align:center}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-\[13px\]{font-size:13px}.leading-5{--tw-leading:calc(var(--spacing) * 5);line-height:calc(var(--spacing) * 5)}.leading-7{--tw-leading:calc(var(--spacing) * 7);line-height:calc(var(--spacing) * 7)}.leading-\[20px\]{--tw-leading:20px;line-height:20px}.leading-normal{--tw-leading:var(--leading-normal);line-height:var(--leading-normal)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-wider{--tw-tracking:var(--tracking-wider);letter-spacing:var(--tracking-wider)}.text-\[\#1B1B18\],.text-\[\#1b1b18\]{color:#1b1b18}.text-\[\#706f6c\]{color:#706f6c}.text-\[\#F3BEC7\]{color:#f3bec7}.text-\[\#F8B803\]{color:#f8b803}.text-\[\#F53003\],.text-\[\#f53003\]{color:#f53003}.text-gray-200{color:var(--color-gray-200)}.text-gray-300{color:var(--color-gray-300)}.text-gray-400{color:var(--color-gray-400)}.text-gray-500{color:var(--color-gray-500)}.text-gray-600{color:var(--color-gray-600)}.text-gray-700{color:var(--color-gray-700)}.text-gray-800{color:var(--color-gray-800)}.text-gray-900{color:var(--color-gray-900)}.text-white{color:var(--color-white)}.uppercase{text-transform:uppercase}.underline{text-decoration-line:underline}.underline-offset-4{text-underline-offset:4px}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-100{opacity:1}.mix-blend-color{mix-blend-mode:color}.mix-blend-darken{mix-blend-mode:darken}.mix-blend-hard-light{mix-blend-mode:hard-light}.mix-blend-multiply{mix-blend-mode:multiply}.shadow{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-\[0px_0px_1px_0px_rgba\(0\,0\,0\,0\.03\)\,0px_1px_2px_0px_rgba\(0\,0\,0\,0\.06\)\]{--tw-shadow:0px 0px 1px 0px var(--tw-shadow-color,#00000008), 0px 1px 2px 0px var(--tw-shadow-color,#0000000f);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-\[inset_0px_0px_0px_1px_rgba\(26\,26\,0\,0\.16\)\]{--tw-shadow:inset 0px 0px 0px 1px var(--tw-shadow-color,#1a1a0029);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.ring-gray-300{--tw-ring-color:var(--color-gray-300)}.filter{filter:var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,) var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,) var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-opacity{transition-property:opacity;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.delay-200{transition-delay:.2s}.delay-300{transition-delay:.3s}.delay-400{transition-delay:.4s}.duration-150{--tw-duration:.15s;transition-duration:.15s}.duration-750{--tw-duration:.75s;transition-duration:.75s}.ease-in-out{--tw-ease:var(--ease-in-out);transition-timing-function:var(--ease-in-out)}.\[--stroke-color\:\#1B1B18\]{--stroke-color:#1b1b18}.not-has-\[nav\]\:hidden:not(:has(:is(nav))){display:none}.before\:absolute:before{content:var(--tw-content);position:absolute}.before\:top-0:before{content:var(--tw-content);top:calc(var(--spacing) * 0)}.before\:top-1\/2:before{content:var(--tw-content);top:50%}.before\:bottom-0:before{content:var(--tw-content);bottom:calc(var(--spacing) * 0)}.before\:bottom-1\/2:before{content:var(--tw-content);bottom:50%}.before\:left-\[0\.4rem\]:before{content:var(--tw-content);left:.4rem}.before\:border-l:before{content:var(--tw-content);border-left-style:var(--tw-border-style);border-left-width:1px}.before\:border-\[\#e3e3e0\]:before{content:var(--tw-content);border-color:#e3e3e0}@media(hover:hover){.hover\:border-\[\#1915014a\]:hover{border-color:#1915014a}.hover\:border-\[\#19140035\]:hover{border-color:#19140035}.hover\:border-black:hover{border-color:var(--color-black)}.hover\:bg-black:hover{background-color:var(--color-black)}.hover\:bg-gray-100:hover{background-color:var(--color-gray-100)}.hover\:text-gray-400:hover{color:var(--color-gray-400)}.hover\:text-gray-700:hover{color:var(--color-gray-700)}}.focus\:border-blue-300:focus{border-color:var(--color-blue-300)}.focus\:ring:focus{--tw-ring-shadow:var(--tw-ring-inset,) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus\:outline-none:focus{--tw-outline-style:none;outline-style:none}.active\:bg-gray-100:active{background-color:var(--color-gray-100)}.active\:text-gray-500:active{color:var(--color-gray-500)}.active\:text-gray-700:active{color:var(--color-gray-700)}.active\:text-gray-800:active{color:var(--color-gray-800)}@media(min-width:40rem){.sm\:flex{display:flex}.sm\:hidden{display:none}.sm\:flex-1{flex:1}.sm\:items-center{align-items:center}.sm\:justify-between{justify-content:space-between}.sm\:justify-start{justify-content:flex-start}.sm\:gap-2{gap:calc(var(--spacing) * 2)}.sm\:px-6{padding-inline:calc(var(--spacing) * 6)}.sm\:pt-0{padding-top:calc(var(--spacing) * 0)}}@media(min-width:64rem){.lg\:mt-10{margin-top:calc(var(--spacing) * 10)}.lg\:mb-0{margin-bottom:calc(var(--spacing) * 0)}.lg\:mb-6{margin-bottom:calc(var(--spacing) * 6)}.lg\:-ml-px{margin-left:-1px}.lg\:ml-0{margin-left:calc(var(--spacing) * 0)}.lg\:block{display:block}.lg\:aspect-auto{aspect-ratio:auto}.lg\:w-\[438px\]{width:438px}.lg\:max-w-4xl{max-width:var(--container-4xl)}.lg\:grow{flex-grow:1}.lg\:flex-row{flex-direction:row}.lg\:justify-center{justify-content:center}.lg\:rounded-t-none{border-top-left-radius:0;border-top-right-radius:0}.lg\:rounded-tl-lg{border-top-left-radius:var(--radius-lg)}.lg\:rounded-r-lg{border-top-right-radius:var(--radius-lg);border-bottom-right-radius:var(--radius-lg)}.lg\:rounded-br-none{border-bottom-right-radius:0}.lg\:p-8{padding:calc(var(--spacing) * 8)}.lg\:p-20{padding:calc(var(--spacing) * 20)}.lg\:px-8{padding-inline:calc(var(--spacing) * 8)}.lg\:pb-10{padding-bottom:calc(var(--spacing) * 10)}}.rtl\:flex-row-reverse:where(:dir(rtl),[dir=rtl],[dir=rtl] *){flex-direction:row-reverse}@media(prefers-color-scheme:dark){.dark\:border-\[\#3E3E3A\]{border-color:#3e3e3a}.dark\:border-\[\#eeeeec\]{border-color:#eeeeec}.dark\:border-gray-600{border-color:var(--color-gray-600)}.dark\:bg-\[\#0a0a0a\]{background-color:#0a0a0a}.dark\:bg-\[\#1D0002\]{background-color:#1d0002}.dark\:bg-\[\#3E3E3A\]{background-color:#3e3e3a}.dark\:bg-\[\#161615\]{background-color:#161615}.dark\:bg-\[\#eeeeec\]{background-color:#eeeeec}.dark\:bg-gray-700{background-color:var(--color-gray-700)}.dark\:bg-gray-800{background-color:var(--color-gray-800)}.dark\:bg-gray-900{background-color:var(--color-gray-900)}.dark\:text-\[\#1C1C1A\]{color:#1c1c1a}.dark\:text-\[\#4B0600\]{color:#4b0600}.dark\:text-\[\#391800\]{color:#391800}.dark\:text-\[\#733000\]{color:#733000}.dark\:text-\[\#A1A09A\]{color:#a1a09a}.dark\:text-\[\#EDEDEC\]{color:#ededec}.dark\:text-\[\#F61500\]{color:#f61500}.dark\:text-\[\#FF4433\]{color:#f43}.dark\:text-black{color:var(--color-black)}.dark\:text-gray-200{color:var(--color-gray-200)}.dark\:text-gray-300{color:var(--color-gray-300)}.dark\:text-gray-400{color:var(--color-gray-400)}.dark\:text-gray-600{color:var(--color-gray-600)}.dark\:mix-blend-hard-light{mix-blend-mode:hard-light}.dark\:mix-blend-normal{mix-blend-mode:normal}.dark\:shadow-\[inset_0px_0px_0px_1px_\#fffaed2d\]{--tw-shadow:inset 0px 0px 0px 1px var(--tw-shadow-color,#fffaed2d);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.dark\:\[--stroke-color\:\#FF750F\]{--stroke-color:#ff750f}.dark\:before\:border-\[\#3E3E3A\]:before{content:var(--tw-content);border-color:#3e3e3a}@media(hover:hover){.dark\:hover\:border-\[\#3E3E3A\]:hover{border-color:#3e3e3a}.dark\:hover\:border-\[\#62605b\]:hover{border-color:#62605b}.dark\:hover\:border-white:hover{border-color:var(--color-white)}.dark\:hover\:bg-gray-900:hover{background-color:var(--color-gray-900)}.dark\:hover\:bg-white:hover{background-color:var(--color-white)}.dark\:hover\:text-gray-200:hover{color:var(--color-gray-200)}.dark\:hover\:text-gray-300:hover{color:var(--color-gray-300)}}.dark\:focus\:border-blue-700:focus{border-color:var(--color-blue-700)}.dark\:focus\:border-blue-800:focus{border-color:var(--color-blue-800)}.dark\:active\:bg-gray-700:active{background-color:var(--color-gray-700)}.dark\:active\:text-gray-300:active{color:var(--color-gray-300)}}@starting-style{.starting\:opacity-0{opacity:0}}@media(prefers-reduced-motion:no-preference){@starting-style{.motion-safe\:starting\:-translate-x-\[26px\]{--tw-translate-x: -26px ;translate:var(--tw-translate-x) var(--tw-translate-y)}}@starting-style{.motion-safe\:starting\:-translate-x-\[51px\]{--tw-translate-x: -51px ;translate:var(--tw-translate-x) var(--tw-translate-y)}}@starting-style{.motion-safe\:starting\:-translate-x-\[78px\]{--tw-translate-x: -78px ;translate:var(--tw-translate-x) var(--tw-translate-y)}}@starting-style{.motion-safe\:starting\:-translate-x-\[102px\]{--tw-translate-x: -102px ;translate:var(--tw-translate-x) var(--tw-translate-y)}}@starting-style{.motion-safe\:starting\:translate-y-6{--tw-translate-y:calc(var(--spacing) * 6);translate:var(--tw-translate-x) var(--tw-translate-y)}}}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-rotate-x{syntax:"*";inherits:false}@property --tw-rotate-y{syntax:"*";inherits:false}@property --tw-rotate-z{syntax:"*";inherits:false}@property --tw-skew-x{syntax:"*";inherits:false}@property --tw-skew-y{syntax:"*";inherits:false}@property --tw-space-x-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-blur{syntax:"*";inherits:false}@property --tw-brightness{syntax:"*";inherits:false}@property --tw-contrast{syntax:"*";inherits:false}@property --tw-grayscale{syntax:"*";inherits:false}@property --tw-hue-rotate{syntax:"*";inherits:false}@property --tw-invert{syntax:"*";inherits:false}@property --tw-opacity{syntax:"*";inherits:false}@property --tw-saturate{syntax:"*";inherits:false}@property --tw-sepia{syntax:"*";inherits:false}@property --tw-drop-shadow{syntax:"*";inherits:false}@property --tw-drop-shadow-color{syntax:"*";inherits:false}@property --tw-drop-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-drop-shadow-size{syntax:"*";inherits:false}@property --tw-duration{syntax:"*";inherits:false}@property --tw-ease{syntax:"*";inherits:false}@property --tw-content{syntax:"*";inherits:false;initial-value:""}@keyframes spin{to{transform:rotate(360deg)}}@keyframes ping{75%,to{opacity:0;transform:scale(2)}}@keyframes pulse{50%{opacity:.5}}@keyframes bounce{0%,to{animation-timing-function:cubic-bezier(.8,0,1,1);transform:translateY(-25%)}50%{animation-timing-function:cubic-bezier(0,0,.2,1);transform:none}}
-            </style>
-        @endif
-    </head>
-    <body class="bg-[#FDFDFC] dark:bg-[#0a0a0a] text-[#1b1b18] flex p-6 lg:p-8 items-center lg:justify-center min-h-screen flex-col">
-        <header class="w-full lg:max-w-4xl max-w-[335px] text-sm mb-6 not-has-[nav]:hidden">
-            @if (Route::has('login'))
-                <nav class="flex items-center justify-end gap-4">
-                    @auth
-                        <a
-                            href="{{ url('/dashboard') }}"
-                            class="inline-block px-5 py-1.5 dark:text-[#EDEDEC] border-[#19140035] hover:border-[#1915014a] border text-[#1b1b18] dark:border-[#3E3E3A] dark:hover:border-[#62605b] rounded-sm text-sm leading-normal"
-                        >
-                            Dashboard
-                        </a>
-                    @else
-                        <a
-                            href="{{ route('login') }}"
-                            class="inline-block px-5 py-1.5 dark:text-[#EDEDEC] text-[#1b1b18] border border-transparent hover:border-[#19140035] dark:hover:border-[#3E3E3A] rounded-sm text-sm leading-normal"
-                        >
-                            Log in
-                        </a>
+  <style>
+    /* =========================================================================
+       1. ORBIT RIGID SCALING SYSTEM (1563 x 1006 REFERENCE) + SPACE-HUD TOKENS
+       ========================================================================= */
+    :root {
+      --u: max(min(calc(100vw / 1563), calc(100vh / 460)), 0.80px);
+      --bg: #020305;
+      --ink: #ffffff;
+      --ink-mark: rgba(255, 255, 255, 0.98);
+      --ink-nav: rgba(255, 255, 255, 0.88);
+      --ink-sub: rgba(220, 232, 244, 0.54);
+      --ink-pill: rgba(235, 244, 252, 0.90);
+      --ink-dark: #030508;
+      --ice: #9db8d2;
+      --sage: #d8e8dc;
+      --hairline: rgba(214, 230, 244, 0.82);
+      --glass-bg: rgba(157, 184, 210, 0.11);
+      --glass-line: rgba(188, 214, 236, 0.22);
+      --r-btn: calc(10 * var(--u));
+      --font-sans: "InterVar", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
 
-                        @if (Route::has('register'))
-                            <a
-                                href="{{ route('register') }}"
-                                class="inline-block px-5 py-1.5 dark:text-[#EDEDEC] border-[#19140035] hover:border-[#1915014a] border text-[#1b1b18] dark:border-[#3E3E3A] dark:hover:border-[#62605b] rounded-sm text-sm leading-normal">
-                                Register
-                            </a>
-                        @endif
-                    @endauth
-                </nav>
-            @endif
-        </header>
-        <div class="flex items-center justify-center w-full transition-opacity opacity-100 duration-750 lg:grow starting:opacity-0">
-            <main class="flex max-w-[335px] w-full flex-col-reverse lg:max-w-4xl lg:flex-row">
-                <div class="text-[13px] leading-[20px] flex-1 p-6 pb-6 lg:p-20 lg:pb-10 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-bl-lg rounded-br-lg lg:rounded-tl-lg lg:rounded-br-none">
-                    <h1 class="mb-1 font-medium">Let's get started</h1>
-                    <p class="mb-2 text-[#706f6c] dark:text-[#A1A09A]">With so many options available to you,<br /> we suggest you start with the following:</p>
-                    <ul class="flex flex-col mb-4 lg:mb-6">
-                        <li class="flex items-center gap-4 py-2 relative before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A] before:top-1/2 before:bottom-0 before:left-[0.4rem] before:absolute">
-                            <span class="relative py-1 bg-white dark:bg-[#161615]">
-                                <span class="flex items-center justify-center rounded-full bg-[#FDFDFC] dark:bg-[#161615] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] w-3.5 h-3.5 border dark:border-[#3E3E3A] border-[#e3e3e0]">
-                                    <span class="rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A] w-1.5 h-1.5"></span>
-                                </span>
-                            </span>
-                            <span>
-                                Read the
-                                <a href="https://laravel.com/docs" target="_blank" class="inline-flex items-center space-x-1 font-medium underline underline-offset-4 text-[#f53003] dark:text-[#FF4433] ml-1">
-                                    <span>Documentation</span>
-                                    <svg
-                                        width="10"
-                                        height="11"
-                                        viewBox="0 0 10 11"
-                                        fill="none"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-2.5 h-2.5"
-                                    >
-                                        <path
-                                            d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                            stroke="currentColor"
-                                            stroke-linecap="square"
-                                        />
-                                    </svg>
-                                </a>
-                            </span>
-                        </li>
-                        <li class="flex items-center gap-4 py-2 relative before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A] before:bottom-1/2 before:top-0 before:left-[0.4rem] before:absolute">
-                            <span class="relative py-1 bg-white dark:bg-[#161615]">
-                                <span class="flex items-center justify-center rounded-full bg-[#FDFDFC] dark:bg-[#161615] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] w-3.5 h-3.5 border dark:border-[#3E3E3A] border-[#e3e3e0]">
-                                    <span class="rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A] w-1.5 h-1.5"></span>
-                                </span>
-                            </span>
-                            <span>
-                                Watch video tutorials at
-                                <a href="https://laracasts.com" target="_blank" class="inline-flex items-center space-x-1 font-medium underline underline-offset-4 text-[#f53003] dark:text-[#FF4433] ml-1">
-                                    <span>Laracasts</span>
-                                    <svg
-                                        width="10"
-                                        height="11"
-                                        viewBox="0 0 10 11"
-                                        fill="none"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                        class="w-2.5 h-2.5"
-                                    >
-                                        <path
-                                            d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                            stroke="currentColor"
-                                            stroke-linecap="square"
-                                        />
-                                    </svg>
-                                </a>
-                            </span>
-                        </li>
-                    </ul>
-                    <ul class="flex gap-3 text-sm leading-normal">
-                        <li>
-                            <a href="https://cloud.laravel.com" target="_blank" class="inline-block dark:bg-[#eeeeec] dark:border-[#eeeeec] dark:text-[#1C1C1A] dark:hover:bg-white dark:hover:border-white hover:bg-black hover:border-black px-5 py-1.5 bg-[#1b1b18] rounded-sm border border-black text-white text-sm leading-normal">
-                                Deploy now
-                            </a>
-                        </li>
-                    </ul>
+    @supports (height: 100dvh) {
+      :root {
+        --u: max(min(calc(100vw / 1563), calc(100dvh / 460)), 0.80px);
+      }
+    }
 
-                    <p class="mt-6 lg:mt-10 text-[#706f6c] dark:text-[#A1A09A]">
-                        v{{ app()->version() }}
-                        <a href="https://github.com/laravel/framework/blob/13.x/CHANGELOG.md" target="_blank" class="inline-flex items-center space-x-1 font-medium underline underline-offset-4 text-[#f53003] dark:text-[#FF4433] ml-1">
-                            <span>View changelog</span>
-                            <svg
-                                width="10"
-                                height="11"
-                                viewBox="0 0 10 11"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="w-2.5 h-2.5"
-                            >
-                                <path
-                                    d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                    stroke="currentColor"
-                                    stroke-linecap="square"
-                                />
-                            </svg>
-                        </a>
-                    </p>
-                </div>
-                <div class="bg-[#fff2f2] dark:bg-[#1D0002] relative lg:-ml-px -mb-px lg:mb-0 rounded-t-lg lg:rounded-t-none lg:rounded-r-lg aspect-[335/364] lg:aspect-auto w-full lg:w-[438px] shrink-0 overflow-hidden">
-                    {{-- Laravel Logo --}}
-                    <svg class="w-full text-[#F53003] dark:text-[#F61500] transition-all translate-y-0 opacity-100 max-w-none duration-750 starting:opacity-0 motion-safe:starting:translate-y-6" viewBox="0 0 438 104" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M17.2036 -3H0V102.197H49.5189V86.7187H17.2036V-3Z" fill="currentColor" />
-                        <path d="M110.256 41.6337C108.061 38.1275 104.945 35.3731 100.905 33.3681C96.8667 31.3647 92.8016 30.3618 88.7131 30.3618C83.4247 30.3618 78.5885 31.3389 74.201 33.2923C69.8111 35.2456 66.0474 37.928 62.9059 41.3333C59.7643 44.7401 57.3198 48.6726 55.5754 53.1293C53.8287 57.589 52.9572 62.274 52.9572 67.1813C52.9572 72.1925 53.8287 76.8995 55.5754 81.3069C57.3191 85.7173 59.7636 89.6241 62.9059 93.0293C66.0474 96.4361 69.8119 99.1155 74.201 101.069C78.5885 103.022 83.4247 103.999 88.7131 103.999C92.8016 103.999 96.8667 102.997 100.905 100.994C104.945 98.9911 108.061 96.2359 110.256 92.7282V102.195H126.563V32.1642H110.256V41.6337ZM108.76 75.7472C107.762 78.4531 106.366 80.8078 104.572 82.8112C102.776 84.8161 100.606 86.4183 98.0637 87.6206C95.5202 88.823 92.7004 89.4238 89.6103 89.4238C86.5178 89.4238 83.7252 88.823 81.2324 87.6206C78.7388 86.4183 76.5949 84.8161 74.7998 82.8112C73.004 80.8078 71.6319 78.4531 70.6856 75.7472C69.7356 73.0421 69.2644 70.1868 69.2644 67.1821C69.2644 64.1758 69.7356 61.3205 70.6856 58.6154C71.6319 55.9102 73.004 53.5571 74.7998 51.5522C76.5949 49.5495 78.738 47.9451 81.2324 46.7427C83.7252 45.5404 86.5178 44.9396 89.6103 44.9396C92.7012 44.9396 95.5202 45.5404 98.0637 46.7427C100.606 47.9451 102.776 49.5487 104.572 51.5522C106.367 53.5571 107.762 55.9102 108.76 58.6154C109.756 61.3205 110.256 64.1758 110.256 67.1821C110.256 70.1868 109.756 73.0421 108.76 75.7472Z" fill="currentColor" />
-                        <path d="M242.805 41.6337C240.611 38.1275 237.494 35.3731 233.455 33.3681C229.416 31.3647 225.351 30.3618 221.262 30.3618C215.974 30.3618 211.138 31.3389 206.75 33.2923C202.36 35.2456 198.597 37.928 195.455 41.3333C192.314 44.7401 189.869 48.6726 188.125 53.1293C186.378 57.589 185.507 62.274 185.507 67.1813C185.507 72.1925 186.378 76.8995 188.125 81.3069C189.868 85.7173 192.313 89.6241 195.455 93.0293C198.597 96.4361 202.361 99.1155 206.75 101.069C211.138 103.022 215.974 103.999 221.262 103.999C225.351 103.999 229.416 102.997 233.455 100.994C237.494 98.9911 240.611 96.2359 242.805 92.7282V102.195H259.112V32.1642H242.805V41.6337ZM241.31 75.7472C240.312 78.4531 238.916 80.8078 237.122 82.8112C235.326 84.8161 233.156 86.4183 230.614 87.6206C228.07 88.823 225.251 89.4238 222.16 89.4238C219.068 89.4238 216.275 88.823 213.782 87.6206C211.289 86.4183 209.145 84.8161 207.35 82.8112C205.554 80.8078 204.182 78.4531 203.236 75.7472C202.286 73.0421 201.814 70.1868 201.814 67.1821C201.814 64.1758 202.286 61.3205 203.236 58.6154C204.182 55.9102 205.554 53.5571 207.35 51.5522C209.145 49.5495 211.288 47.9451 213.782 46.7427C216.275 45.5404 219.068 44.9396 222.16 44.9396C225.251 44.9396 228.07 45.5404 230.614 46.7427C233.156 47.9451 235.326 49.5487 237.122 51.5522C238.917 53.5571 240.312 55.9102 241.31 58.6154C242.306 61.3205 242.806 64.1758 242.806 67.1821C242.805 70.1868 242.305 73.0421 241.31 75.7472Z" fill="currentColor" />
-                        <path d="M438 -3H421.694V102.197H438V-3Z" fill="currentColor" />
-                        <path d="M139.43 102.197H155.735V48.2834H183.712V32.1665H139.43V102.197Z" fill="currentColor" />
-                        <path d="M324.49 32.1665L303.995 85.794L283.498 32.1665H266.983L293.748 102.197H314.242L341.006 32.1665H324.49Z" fill="currentColor" />
-                        <path d="M376.571 30.3656C356.603 30.3656 340.797 46.8497 340.797 67.1828C340.797 89.6597 356.094 104 378.661 104C391.29 104 399.354 99.1488 409.206 88.5848L398.189 80.0226C398.183 80.031 389.874 90.9895 377.468 90.9895C363.048 90.9895 356.977 79.3111 356.977 73.269H411.075C413.917 50.1328 398.775 30.3656 376.571 30.3656ZM357.02 61.0967C357.145 59.7487 359.023 43.3761 376.442 43.3761C393.861 43.3761 395.978 59.7464 396.099 61.0967H357.02Z" fill="currentColor" />
-                    </svg>
+    @supports not (width: max(1px, 1vw)) {
+      :root {
+        --u: calc(100vw / 1563);
+      }
+    }
 
-                    {{-- 13 --}}
-                    <svg class="w-[438px] max-w-none relative -mt-[6.6rem] -ml-8 lg:ml-0 [--stroke-color:#1B1B18] dark:[--stroke-color:#FF750F]" viewBox="0 0 440 392" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <g class="mix-blend-darken dark:mix-blend-normal transition-all delay-300 opacity-100 duration-750 starting:opacity-0 text-[#1B1B18] dark:text-black">
-                            <mask id="path-1-mask" maskUnits="userSpaceOnUse" x="-0.328613" y="103" width="338" height="299" fill="black">
-                                <rect fill="white" x="-0.328613" y="103" width="338" height="299"/>
-                                <path d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"/>
-                                <path d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"/>
-                            </mask>
-                            <path d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z" fill="currentColor"/>
-                            <path d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z" fill="currentColor"/>
-                            <path d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-1-mask)"/>
-                            <path d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-1-mask)"/>
-                        </g>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
-                        <g class="transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[26px] text-[#F3BEC7] dark:text-[#4B0600]">
-                            <mask id="path-2-mask" maskUnits="userSpaceOnUse" x="25.3357" y="103" width="338" height="299" fill="black">
-                                <rect fill="white" x="25.3357" y="103" width="338" height="299"/>
-                                <path d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"/>
-                                <path d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"/>
-                            </mask>
-                            <path d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z" fill="currentColor"/>
-                            <path d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z" fill="currentColor"/>
-                            <path d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-2-mask)"/>
-                            <path d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-2-mask)"/>
-                        </g>
-                        
-                        <g class="mix-blend-color dark:mix-blend-hard-light transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[51px] text-[#F8B803] dark:text-[#391800]">
-                            <mask id="path-3-mask" maskUnits="userSpaceOnUse" x="51" y="103" width="338" height="299" fill="black">
-                                <rect fill="white" x="51" y="103" width="338" height="299"/>
-                                <path d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"/>
-                                <path d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"/>
-                            </mask>
-                            <path d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z" fill="currentColor"/>
-                            <path d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z" fill="currentColor"/>
-                            <path d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-3-mask)"/>
-                            <path d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-3-mask)"/>
-                        </g>
-                        
-                        <g class="mix-blend-multiply dark:mix-blend-normal transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[78px] text-[#F3BEC7] dark:text-[#733000]">
-                            <mask id="path-4-mask" maskUnits="userSpaceOnUse" x="76.6643" y="103" width="338" height="299" fill="black">
-                                <rect fill="white" x="76.6643" y="103" width="338" height="299"/>
-                                <path d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"/>
-                                <path d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"/>
-                            </mask>
-                            <path d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z" fill="currentColor"/>
-                            <path d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z" fill="currentColor"/>
-                            <path d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-4-mask)"/>
-                            <path d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-4-mask)"/>
-                        </g>
-                        
-                        <g class="mix-blend-hard-light transition-all delay-400 opacity-100 duration-750 starting:opacity-0 motion-safe:starting:-translate-x-[102px] text-[#F3BEC7] dark:text-[#4B0600]">
-                            <mask id="path-5-mask" maskUnits="userSpaceOnUse" x="102.329" y="103" width="338" height="299" fill="black">
-                                <rect fill="white" x="102.329" y="103" width="338" height="299"/>
-                                <path d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"/>
-                                <path d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"/>
-                            </mask>
-                            <path d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z" fill="currentColor"/>
-                            <path d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z" fill="currentColor"/>
-                            <path d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-5-mask)"/>
-                            <path d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z" stroke="var(--stroke-color)" stroke-width="2.4" mask="url(#path-5-mask)"/>
-                        </g>
-                    </svg>
-                    <div class="absolute inset-0 rounded-t-lg lg:rounded-t-none lg:rounded-r-lg shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"></div>
-                </div>
-            </main>
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      overflow: hidden;
+      font-family: var(--font-sans);
+      font-optical-sizing: none;
+      font-feature-settings: "kern" 1, "calt" 1;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--ice);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    .sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       2. LAYER STRUCTURE (FRAME -> SPACE-HUD CANVAS -> VEIL -> HEADER -> HERO)
+       ========================================================================= */
+    .frame {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: var(--bg);
+      isolation: isolate;
+    }
+
+    #spaceHudCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .veil {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(2, 3, 5, 0.42) 0%,
+        rgba(2, 3, 5, 0.16) 44%,
+        rgba(2, 3, 5, 0.02) 78%,
+        rgba(2, 3, 5, 0.14) 100%
+      );
+    }
+
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(1563 * var(--u));
+      height: calc(1006 * var(--u));
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    main.hero {
+      position: absolute;
+      left: calc(0.9 * var(--u));
+      right: calc(-0.9 * var(--u));
+      top: 0;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    main.hero a,
+    main.hero button {
+      pointer-events: auto;
+    }
+
+    /* =========================================================================
+       3. TOP NAVIGATION BAR (header.bar) WITH OFFICIAL NEW FINTRACE LOGO
+       ========================================================================= */
+    header.bar {
+      position: absolute;
+      left: calc(50% - 495.5 * var(--u));
+      top: calc(11 * var(--u));
+      width: calc(983.5 * var(--u));
+      height: calc(36.2 * var(--u));
+      z-index: 3;
+    }
+
+    a.brand {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: calc(9.5 * var(--u));
+      color: var(--ink-mark);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: calc(23.5 * var(--u));
+      height: calc(23.5 * var(--u));
+      display: block;
+      color: #ffffff;
+      filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(157, 184, 210, 0.35));
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: calc(1.5 * var(--u));
+    }
+
+    .brand-word {
+      font-size: calc(16.8 * var(--u));
+      font-weight: 640;
+      font-variation-settings: 'opsz' 22;
+      letter-spacing: calc(-0.22 * var(--u));
+      line-height: 1;
+      color: var(--ink-mark);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: calc(6.4 * var(--u));
+      letter-spacing: calc(1.15 * var(--u));
+      text-transform: uppercase;
+      color: rgba(214, 228, 240, 0.56);
+      line-height: 1;
+    }
+
+    nav.links {
+      position: absolute;
+      left: calc(312 * var(--u));
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: calc(24.5 * var(--u));
+    }
+
+    nav.links a {
+      font-size: calc(11.9 * var(--u));
+      font-weight: 450;
+      font-variation-settings: 'opsz' 15;
+      letter-spacing: calc(-0.24 * var(--u));
+      color: var(--ink-nav);
+      text-decoration: none;
+      white-space: nowrap;
+      position: relative;
+      transition: color 0.18s ease;
+    }
+
+    nav.links a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(-4 * var(--u));
+      height: 1px;
+      background: linear-gradient(90deg, var(--ice), var(--sage));
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    nav.links a:hover {
+      color: #ffffff;
+    }
+
+    nav.links a:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    .actions {
+      position: absolute;
+      right: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: calc(7.8 * var(--u));
+    }
+
+    /* Shared Button Tokens */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(6 * var(--u));
+      border-radius: var(--r-btn);
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 1;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn svg {
+      width: calc(12.2 * var(--u));
+      height: calc(12.2 * var(--u));
+      flex-shrink: 0;
+    }
+
+    .btn.ghost {
+      background: rgba(8, 12, 18, 0.36);
+      color: #ffffff;
+      border: calc(1 * var(--u)) solid var(--hairline);
+      backdrop-filter: blur(calc(10 * var(--u)));
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+    }
+
+    .btn.ghost:hover {
+      background: rgba(157, 184, 210, 0.16);
+      border-color: #ffffff;
+    }
+
+    .btn.glass {
+      background: rgba(157, 184, 210, 0.12);
+      color: var(--sage);
+      border: calc(1 * var(--u)) solid rgba(216, 232, 220, 0.44);
+      backdrop-filter: blur(calc(10 * var(--u)));
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+    }
+
+    .btn.glass:hover {
+      background: rgba(216, 232, 220, 0.22);
+      color: #ffffff;
+      border-color: var(--sage);
+    }
+
+    .btn.solid {
+      background: #ffffff;
+      color: var(--ink-dark);
+    }
+
+    .btn.solid:hover {
+      background: var(--sage);
+    }
+
+    /* Header Buttons */
+    .bar .btn {
+      height: calc(36.2 * var(--u));
+      line-height: calc(36.2 * var(--u));
+      font-size: calc(11.8 * var(--u));
+      font-weight: 500;
+      font-variation-settings: 'opsz' 15;
+      letter-spacing: calc(-0.32 * var(--u));
+      padding: 0 calc(13 * var(--u));
+    }
+
+    .bar .btn.solid {
+      font-weight: 560;
+    }
+
+    /* Mobile Menu Button */
+    button.menu {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: calc(36.2 * var(--u));
+      height: calc(36.2 * var(--u));
+      border-radius: var(--r-btn);
+      border: calc(1 * var(--u)) solid rgba(255, 255, 255, 0.35);
+      background: rgba(8, 12, 18, 0.45);
+      color: #ffffff;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.18s ease;
+    }
+
+    button.menu:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    button.menu svg {
+      width: 54%;
+      height: 54%;
+    }
+
+    /* Mobile Dropdown Sheet */
+    nav.sheet {
+      display: none;
+      position: absolute;
+      top: calc(100% + 9 * var(--u));
+      right: 0;
+      min-width: calc(220 * var(--u));
+      padding: calc(10 * var(--u));
+      border-radius: calc(14 * var(--u));
+      background: rgba(9, 13, 20, 0.92);
+      border: calc(1 * var(--u)) solid rgba(188, 214, 236, 0.18);
+      backdrop-filter: blur(calc(18 * var(--u))) saturate(140%);
+      -webkit-backdrop-filter: blur(calc(18 * var(--u))) saturate(140%);
+      box-shadow: 0 calc(18 * var(--u)) calc(44 * var(--u)) rgba(0, 0, 0, 0.65);
+      z-index: 20;
+    }
+
+    header.bar[data-open="true"] nav.sheet {
+      display: block;
+    }
+
+    nav.sheet a.sheet-link {
+      display: block;
+      padding: calc(9 * var(--u)) calc(10 * var(--u));
+      border-radius: calc(9 * var(--u));
+      color: var(--ink-nav);
+      text-decoration: none;
+      font-size: calc(14 * var(--u));
+      font-weight: 450;
+      font-variation-settings: 'opsz' 15;
+      letter-spacing: calc(-0.25 * var(--u));
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    nav.sheet a.sheet-link:hover {
+      background: rgba(157, 184, 210, 0.12);
+      color: #ffffff;
+    }
+
+    nav.sheet .sheet-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(7 * var(--u));
+      margin-top: calc(8 * var(--u));
+      padding-top: calc(8 * var(--u));
+      border-top: 1px solid rgba(188, 214, 236, 0.14);
+    }
+
+    nav.sheet .sheet-btns .btn {
+      width: 100%;
+      height: calc(36 * var(--u));
+      font-size: calc(12.5 * var(--u));
+      padding: 0 calc(8 * var(--u));
+    }
+
+    /* =========================================================================
+       4. HERO CONTENT (EXACT ORBIT REFERENCE POSITIONING)
+       ========================================================================= */
+    a.pill {
+      position: absolute;
+      top: calc(114 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: calc(6 * var(--u));
+      height: calc(23.5 * var(--u));
+      padding: 0 calc(10 * var(--u)) 0 calc(4.2 * var(--u));
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: calc(1 * var(--u)) solid var(--glass-line);
+      backdrop-filter: blur(calc(10 * var(--u)));
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    a.pill:hover {
+      background: rgba(157, 184, 210, 0.19);
+      border-color: rgba(216, 232, 220, 0.36);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(15 * var(--u));
+      padding: calc(1 * var(--u)) calc(8 * var(--u)) 0;
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--ink-dark);
+      font-size: calc(9.8 * var(--u));
+      font-weight: 650;
+      font-variation-settings: 'opsz' 14;
+      letter-spacing: calc(-0.1 * var(--u));
+      line-height: 1;
+    }
+
+    .pill-label {
+      color: var(--ink-pill);
+      font-size: calc(11.8 * var(--u));
+      font-weight: 460;
+      font-variation-settings: 'opsz' 15;
+      letter-spacing: calc(-0.34 * var(--u));
+      line-height: 1;
+    }
+
+    .pill-arrow {
+      width: calc(9.5 * var(--u));
+      height: calc(8 * var(--u));
+      color: rgba(255, 255, 255, 0.95);
+      margin-left: calc(2 * var(--u));
+    }
+
+    .hero h1 {
+      position: absolute;
+      left: calc(0.6 * var(--u));
+      right: calc(-0.6 * var(--u));
+      top: calc(154 * var(--u));
+      margin: 0;
+      font-size: calc(54 * var(--u));
+      font-weight: 560;
+      font-variation-settings: 'opsz' 32;
+      line-height: calc(56 * var(--u));
+      letter-spacing: calc(-0.82 * var(--u));
+      color: #ffffff;
+      text-shadow: 0 calc(8 * var(--u)) calc(32 * var(--u)) rgba(0, 0, 0, 0.55);
+    }
+
+    .ln {
+      display: block;
+      overflow: hidden;
+      padding-bottom: calc(7 * var(--u));
+      margin-bottom: calc(-7 * var(--u));
+    }
+
+    .ln-i {
+      display: block;
+    }
+
+    .ln-accent {
+      background: linear-gradient(100deg, #ffffff 15%, #c8deee 62%, #d8e8dc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.sub {
+      position: absolute;
+      left: 50%;
+      transform: translateX(calc(-50% + 0.25 * var(--u)));
+      top: calc(278 * var(--u));
+      margin: 0;
+      width: calc(680 * var(--u));
+      font-size: calc(15.2 * var(--u));
+      font-weight: 400;
+      font-variation-settings: 'opsz' 20;
+      line-height: calc(23.5 * var(--u));
+      letter-spacing: calc(-0.08 * var(--u));
+      color: var(--ink-sub);
+    }
+
+    .cta {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(338 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(9.5 * var(--u));
+    }
+
+    .cta .btn {
+      height: calc(37.5 * var(--u));
+      line-height: calc(37.5 * var(--u));
+      padding: 0 calc(17 * var(--u));
+      font-size: calc(13 * var(--u));
+      font-weight: 500;
+      font-variation-settings: 'opsz' 16;
+      letter-spacing: calc(-0.28 * var(--u));
+    }
+
+    .cta .btn.solid {
+      font-weight: 580;
+      padding: 0 calc(20 * var(--u));
+    }
+
+    /* Subtle interactive finance hint pinned bottom-center */
+    .canvas-hint {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(10px, 1.8vh, 18px);
+      transform: translateX(-50%);
+      z-index: 3;
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.68vw, 11px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(214, 228, 240, 0.48);
+      white-space: nowrap;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    /* =========================================================================
+       5. DOWNLOAD HUB & AUTO FACE UNLOCK PREVIEW MODAL (NON-SCROLLING OVERLAY)
+       ========================================================================= */
+    #downloadModal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 4, 8, 0.80);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3vw, 32px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    #downloadModal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: min(820px, 100%);
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(15, 21, 30, 0.92), rgba(6, 9, 14, 0.97));
+      border: 1px solid rgba(188, 214, 236, 0.18);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: clamp(18px, 2.8vw, 30px);
+      transform: translateY(14px) scale(0.985);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #downloadModal.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(188, 214, 236, 0.12);
+    }
+
+    .modal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-brand svg {
+      width: 28px;
+      height: 28px;
+      color: #ffffff;
+    }
+
+    .modal-brand h2 {
+      margin: 0;
+      font-size: clamp(16px, 2vw, 20px);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .modal-brand span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ice);
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      border: 1px solid rgba(188, 214, 236, 0.22);
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: #ffffff;
+      color: #04060a;
+    }
+
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .dl-box {
+      border-radius: 14px;
+      border: 1px solid rgba(188, 214, 236, 0.15);
+      background: rgba(10, 14, 21, 0.68);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .dl-box.highlighted {
+      border-color: rgba(216, 232, 220, 0.62);
+      background: linear-gradient(155deg, rgba(157, 184, 210, 0.14), rgba(10, 14, 21, 0.86));
+      box-shadow: 0 0 0 1px rgba(216, 232, 220, 0.24), 0 16px 40px rgba(157, 184, 210, 0.12);
+    }
+
+    .dl-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sage);
+      background: rgba(216, 232, 220, 0.10);
+      border: 1px solid rgba(216, 232, 220, 0.24);
+    }
+
+    .dl-box h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 640;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .dl-box p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: rgba(220, 232, 244, 0.72);
+    }
+
+    .dl-specs {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: rgba(214, 228, 240, 0.82);
+    }
+
+    .dl-specs li::before {
+      content: '✓ ';
+      color: var(--sage);
+    }
+
+    .dl-action-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .dl-box.highlighted .dl-action-btn,
+    .dl-action-btn:hover {
+      background: #ffffff;
+      color: #030508;
+      border-color: #ffffff;
+    }
+
+    /* Interactive Face Unlock Mini-Demo inside Mobile Card */
+    .face-demo {
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: rgba(3, 6, 11, 0.72);
+      border: 1px solid rgba(157, 184, 210, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .face-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ice);
+    }
+
+    .face-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ice);
+      box-shadow: 0 0 10px var(--ice);
+      flex-shrink: 0;
+    }
+
+    .face-demo.verified .face-dot {
+      background: #5be6a0;
+      box-shadow: 0 0 12px #5be6a0;
+    }
+
+    .face-demo.verified .face-status {
+      color: #a9f5cd;
+    }
+
+    .face-scan-btn {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(157, 184, 210, 0.34);
+      background: rgba(157, 184, 210, 0.14);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .face-scan-btn:hover {
+      background: var(--sage);
+      color: #030508;
+    }
+
+    .modal-foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(188, 214, 236, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: rgba(214, 228, 240, 0.56);
+    }
+
+    .modal-foot a {
+      color: var(--sage);
+      text-decoration: none;
+    }
+
+    .modal-foot a:hover {
+      text-decoration: underline;
+    }
+
+    /* Non-intrusive Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 42px;
+      transform: translate(-50%, 14px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.07em;
+      color: #ffffff;
+      background: rgba(10, 15, 22, 0.92);
+      border: 1px solid rgba(216, 232, 220, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* =========================================================================
+       6. RESPONSIVE BREAKPOINTS (ORBIT SCALING SPEC)
+       ========================================================================= */
+    @media (max-width: 1023px) {
+      :root {
+        --u: calc(100vw / 900);
+      }
+      header.bar {
+        left: 4.2vw;
+        width: 91.6vw;
+      }
+      nav.links,
+      .actions > .btn.solid {
+        display: none;
+      }
+      button.menu {
+        display: inline-flex;
+      }
+    }
+
+    @media (max-width: 640px) {
+      :root {
+        --u: calc(100vw / 486);
+      }
+      header.bar {
+        left: 5.2vw;
+        width: 89.6vw;
+      }
+      .actions > .btn.ghost {
+        display: none;
+      }
+      .hero h1 {
+        top: calc(146 * var(--u));
+        font-size: calc(46 * var(--u));
+        line-height: calc(49 * var(--u));
+      }
+      .hero p.sub {
+        top: calc(256 * var(--u));
+        width: min(calc(440 * var(--u)), 88vw);
+        font-size: calc(14.5 * var(--u));
+        line-height: calc(22 * var(--u));
+      }
+      .cta {
+        top: calc(326 * var(--u));
+        flex-wrap: wrap;
+        width: min(calc(430 * var(--u)), 90vw);
+      }
+      .cta .btn {
+        padding: 0 calc(14 * var(--u));
+      }
+      .dl-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 380px) {
+      :root {
+        --u: calc(100vw / 470);
+      }
+    }
+
+    @media (max-width: 1023px) and (max-height: 520px) {
+      :root {
+        --u: min(calc(100vw / 900), calc(100vh / 470));
+      }
+    }
+
+    @media (min-aspect-ratio: 3/1) {
+      .veil {
+        background: linear-gradient(
+          to bottom,
+          rgba(2, 3, 5, 0.78) 0%,
+          rgba(2, 3, 5, 0.56) 55%,
+          rgba(2, 3, 5, 0.14) 100%
+        );
+      }
+    }
+
+    /* =========================================================================
+       7. ENTRANCE ANIMATION TIMELINE (~1.69s, REMOVED AFTER PLAY)
+       ========================================================================= */
+    @media (prefers-reduced-motion: no-preference) {
+      :root {
+        --e-reveal: cubic-bezier(0.18, 0.85, 0.26, 1);
+        --e-soft: cubic-bezier(0.22, 1, 0.36, 1);
+        --e-nav: cubic-bezier(0.33, 1, 0.68, 1);
+        --rise: calc(10 * var(--u));
+        --rise-lg: calc(13 * var(--u));
+      }
+
+      .intro .brand,
+      .intro .links a,
+      .intro .actions > .btn,
+      .intro .actions > .menu,
+      .intro .pill,
+      .intro .hero p.sub,
+      .intro .cta .btn {
+        opacity: 0;
+      }
+
+      .intro .ln-i {
+        transform: translate3d(0, 115%, 0);
+      }
+
+      .intro .brand,
+      .intro .pill,
+      .intro .hero p.sub,
+      .intro .ln-i,
+      .intro .cta .btn {
+        will-change: transform, opacity;
+      }
+
+      @keyframes i-rise {
+        from { opacity: 0; transform: translate3d(0, var(--rise), 0); }
+        to   { opacity: 1; transform: none; }
+      }
+      @keyframes i-rise-cy {
+        from { opacity: 0; transform: translateY(-50%) translate3d(0, var(--rise), 0); }
+        to   { opacity: 1; transform: translateY(-50%); }
+      }
+      @keyframes i-pill {
+        from { opacity: 0; transform: translateX(-50%) translate3d(0, var(--rise-lg), 0) scale(0.972); }
+        to   { opacity: 1; transform: translateX(-50%); }
+      }
+      @keyframes i-sub {
+        from { opacity: 0; transform: translateX(calc(-50% + 0.25 * var(--u))) translate3d(0, var(--rise-lg), 0); }
+        to   { opacity: 1; transform: translateX(calc(-50% + 0.25 * var(--u))); }
+      }
+      @keyframes i-btn {
+        from { opacity: 0; transform: translate3d(0, var(--rise-lg), 0) scale(0.986); }
+        to   { opacity: 1; transform: none; }
+      }
+      @keyframes i-line {
+        from { transform: translate3d(0, 115%, 0); }
+        to   { transform: none; }
+      }
+
+      .intro-play .brand { animation: i-rise-cy 0.62s var(--e-nav) 0s both; }
+      .intro-play .links a:nth-child(1) { animation: i-rise 0.55s var(--e-nav) 0.070s both; }
+      .intro-play .links a:nth-child(2) { animation: i-rise 0.55s var(--e-nav) 0.115s both; }
+      .intro-play .links a:nth-child(3) { animation: i-rise 0.55s var(--e-nav) 0.160s both; }
+      .intro-play .links a:nth-child(4) { animation: i-rise 0.55s var(--e-nav) 0.205s both; }
+      .intro-play .links a:nth-child(5) { animation: i-rise 0.55s var(--e-nav) 0.250s both; }
+      .intro-play .actions > .btn,
+      .intro-play .actions > .menu { animation: i-rise 0.55s var(--e-nav) 0.215s both; }
+      .intro-play .actions > .ghost { animation: i-rise 0.55s var(--e-nav) 0.160s both; }
+      .intro-play .pill { animation: i-pill 0.62s var(--e-soft) 0.26s both; }
+      .intro-play .ln:nth-child(1) .ln-i { animation: i-line 0.95s var(--e-reveal) 0.34s both; }
+      .intro-play .ln:nth-child(2) .ln-i { animation: i-line 0.95s var(--e-reveal) 0.48s both; }
+      .intro-play .hero p.sub { animation: i-sub 0.70s var(--e-soft) 0.86s both; }
+      .intro-play .cta .btn:nth-child(1) { animation: i-btn 0.62s var(--e-soft) 0.98s both; }
+      .intro-play .cta .btn:nth-child(2) { animation: i-btn 0.62s var(--e-soft) 1.04s both; }
+      .intro-play .cta .btn:nth-child(3) { animation: i-btn 0.62s var(--e-soft) 1.10s both; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden Official New Fintrace Geometric Staircase-F Logo Symbol -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="fintrace-logo" viewBox="0 0 100 100">
+        <!-- Upper F bar with chamfered top-left corner and diagonal cut -->
+        <path fill="currentColor" d="M52 6 H86 V24 H56 V33 L39 50 V19 Z" />
+        <!-- Ascending 3-step staircase stem + slanted middle F bar -->
+        <path fill="currentColor" d="M14 94 V76 H27 V58 H39 L56 41 H81 L70 58 H54 V76 H41 V94 Z" />
+      </symbol>
+      <!-- Windows Icon -->
+      <symbol id="icon-windows" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M3 5.45 10.94 4.36v7.1H3V5.45zm0 13.1 7.94 1.09v-7.1H3v6.01zm8.9 1.22L21 21v-8.46h-9.1v7.23zm0-15.54v7.23H21V3l-9.1 1.23z"/>
+      </symbol>
+      <!-- Mobile Phone Icon -->
+      <symbol id="icon-mobile" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 16h.01"/>
+      </symbol>
+      <!-- Android Robot Icon -->
+      <symbol id="icon-android" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M17.523 15.341a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm-9.546 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0zm9.825-4.38 1.48-2.564a.375.375 0 0 0-.65-.375l-1.5 2.598a9.23 9.23 0 0 0-5.132-1.495 9.23 9.23 0 0 0-5.132 1.495l-1.5-2.598a.375.375 0 0 0-.65.375l1.48 2.564C4.29 12.16 2.84 14.43 2.5 17.125h19c-.34-2.695-1.79-4.965-3.698-6.164z"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="frame">
+    <!-- Layer 0: Space-HUD Void + Interactive Animated Lower-Half Finance Stage -->
+    <canvas id="spaceHudCanvas" aria-label="Animasi latar Space-HUD dengan koin 3D, uang kertas Rupiah, dan grafik cashflow interaktif"></canvas>
+
+    <!-- Layer 1: Subtle Top Readability Veil -->
+    <div class="veil" aria-hidden="true"></div>
+
+    <!-- Layer 3: Header Navigation Bar -->
+    <header class="bar" id="topBar" data-open="false">
+      <!-- Brand with Official New Fintrace Logo -->
+      <a href="index.html" class="brand" aria-label="Fintrace — Home">
+        <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+          <use href="#fintrace-logo"></use>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-word">Fintrace</span>
+          <span class="brand-sub">Financial Tracking</span>
+        </span>
+      </a>
+
+      <!-- Primary Navigation Links -->
+      <nav class="links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/demo.html">Web App</a>
+        <a href="#download" data-open-download="android">Download</a>
+        <a href="/about.html">About Us</a>
+      </nav>
+
+      <!-- Separate Download Buttons (Windows & Android) + Mobile Menu -->
+      <div class="actions">
+        <button type="button" class="btn ghost" data-open-download="windows">
+          <svg aria-hidden="true"><use href="#icon-windows"></use></svg>
+          <span>Windows</span>
+        </button>
+        <button type="button" class="btn solid" data-open-download="android">
+          <svg aria-hidden="true"><use href="#icon-android"></use></svg>
+          <span>Android</span>
+        </button>
+        <button type="button" class="menu" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu-sheet">
+          <svg viewBox="0 0 20 14" fill="none" aria-hidden="true">
+            <path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <!-- Mobile Dropdown Sheet -->
+        <nav class="sheet" id="menu-sheet" aria-label="Menu">
+          <a class="sheet-link" href="/">Home</a>
+          <a class="sheet-link" href="/demo.html">Buka Web App</a>
+          <a class="sheet-link" href="#download" data-open-download="android">Download Hub</a>
+          <a class="sheet-link" href="/about.html">About Us</a>
+          <div class="sheet-btns">
+            <button type="button" class="btn ghost" data-open-download="windows">
+              <svg aria-hidden="true"><use href="#icon-windows"></use></svg>
+              <span>Windows</span>
+            </button>
+            <button type="button" class="btn solid" data-open-download="android">
+              <svg aria-hidden="true"><use href="#icon-android"></use></svg>
+              <span>Android</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Layer 2: Fixed 1563x1006 Rigid Hero Composition -->
+    <div class="screen">
+      <main class="hero">
+        <!-- Eyebrow Pill -->
+        <a href="/demo.html" class="pill">
+          <span class="chip">New</span>
+          <span class="pill-label">Gmail Read-Only + Gemini AI Audit</span>
+          <svg class="pill-arrow" viewBox="0 0 9.5 8" fill="none" aria-hidden="true">
+            <path d="M0.7 4H8.8M5.6 0.75 8.85 4 5.6 7.25" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+
+        <!-- Two-line Mask-Reveal Headline -->
+        <h1>
+          <span class="ln"><span class="ln-i">Trace every Rupiah</span></span>
+          <span class="ln"><span class="ln-i ln-accent">Zero manual entry</span></span>
+        </h1>
+
+        <!-- Sub-headline -->
+        <p class="sub">
+          Unduh Fintrace untuk Windows &amp; Android, hubungkan Gmail secara read-only, dan biarkan Gemini AI mencatat serta mengaudit arus kasmu otomatis.
+        </p>
+
+        <!-- CTA Row: Windows + Android + About Us -->
+        <div class="cta">
+          <button type="button" class="btn ghost" data-open-download="windows">
+            <svg aria-hidden="true"><use href="#icon-windows"></use></svg>
+            <span>Download Windows</span>
+          </button>
+          <button type="button" class="btn glass" data-open-download="android">
+            <svg aria-hidden="true"><use href="#icon-android"></use></svg>
+            <span>Download Android</span>
+          </button>
+          <a href="/about.html" class="btn solid" id="lastCtaBtn">About Us</a>
+        </div>
+      </main>
+    </div>
+
+    <!-- Subtle Bottom Interactive Cue -->
+    <div class="canvas-hint" aria-hidden="true">KLIK KOIN ATAU UANG DI BAWAH · INTERACTIVE FINANCE STAGE</div>
+  </div>
+
+  <!-- Smoked-Glass Download Hub Modal (Windows .EXE & Android .APK + Face Unlock Sim) -->
+  <div id="downloadModal" role="dialog" aria-modal="true" aria-labelledby="downloadModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-brand">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <use href="#fintrace-logo"></use>
+          </svg>
+          <div>
+            <h2 id="downloadModalTitle">Download Fintrace App</h2>
+            <span>Windows Desktop &amp; Android APK · Synced with Gmail &amp; Gemini AI</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="closeModalBtn">ESC ✕</button>
+      </div>
+
+      <div class="dl-grid">
+        <!-- Windows Card -->
+        <div class="dl-box" id="cardWindows">
+          <span class="dl-tag">
+            <svg width="11" height="11" aria-hidden="true"><use href="#icon-windows"></use></svg>
+            Desktop · Windows 10/11
+          </span>
+          <h3>Fintrace for Windows</h3>
+          <p>Pengalaman penuh 6 modul keuangan bergaya Midday.ai + Smoked-Glass untuk audit transaksi layar lebar, ekspor CSV/PDF, dan shortcut keyboard.</p>
+          <ul class="dl-specs">
+            <li>Installer ringan (.EXE / Desktop App)</li>
+            <li>Login 1-klik Google OAuth (gmail.readonly)</li>
+            <li>Sinkronisasi otomatis Gmail tiap 3 jam</li>
+          </ul>
+          <button type="button" class="dl-action-btn" id="dlWindowsBtn">
+            <svg width="14" height="14" aria-hidden="true"><use href="#icon-windows"></use></svg>
+            <span>Download Fintrace-Setup.exe</span>
+          </button>
         </div>
 
-        @if (Route::has('login'))
-            <div class="h-14.5 hidden lg:block"></div>
-        @endif
-    </body>
+        <!-- Android Card -->
+        <div class="dl-box" id="cardMobile">
+          <span class="dl-tag">
+            <svg width="12" height="12" aria-hidden="true"><use href="#icon-android"></use></svg>
+            Mobile · Android 8.0+ (.APK)
+          </span>
+          <h3>Fintrace for Android</h3>
+          <p>Tinggal install file .APK, hubungkan akun Gmail pribadimu dalam 1 ketukan, dan pantau pengeluaran serta AI Review Queue langsung dari HP.</p>
+          <ul class="dl-specs">
+            <li>Langsung install (.APK) tanpa setup server</li>
+            <li>Auto Face Recognition Unlock bawaan HP</li>
+            <li>Notifikasi budget 80% &amp; 100% real-time</li>
+          </ul>
+
+          <!-- Mini Interactive Auto Face Unlock Simulation -->
+          <div class="face-demo" id="faceDemoBox">
+            <div class="face-status">
+              <span class="face-dot"></span>
+              <span id="faceStatusText">Auto Face Unlock: Siap</span>
+            </div>
+            <button type="button" class="face-scan-btn" id="faceScanBtn">Tes Face ID</button>
+          </div>
+
+          <button type="button" class="dl-action-btn" id="dlMobileBtn">
+            <svg width="15" height="15" aria-hidden="true"><use href="#icon-android"></use></svg>
+            <span>Download Fintrace-Android.apk</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <span>Read-Only Gmail Access · PII Masked Before AI · SPF/DKIM Verified</span>
+        <span>
+          <a href="/demo.html">Buka Web App →</a> &nbsp;·&nbsp; <a href="/about.html">About Us →</a>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. ENTRANCE ANIMATION CONTROLLER (WAIT FOR FONTS, REMOVE AFTER FINISH)
+         ======================================================================= */
+      (function initEntrance() {
+        var root = document.documentElement;
+        if (!root.classList.contains('intro')) return;
+
+        var started = false;
+        function start() {
+          if (started) return;
+          started = true;
+          root.classList.add('intro-play');
+        }
+
+        function cleanup() {
+          root.classList.remove('intro');
+          root.classList.remove('intro-play');
+        }
+
+        var fallbackStart = setTimeout(function () {
+          requestAnimationFrame(function () {
+            requestAnimationFrame(start);
+          });
+        }, 700);
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () {
+            clearTimeout(fallbackStart);
+            requestAnimationFrame(function () {
+              requestAnimationFrame(start);
+            });
+          });
+        }
+
+        var lastBtn = document.getElementById('lastCtaBtn');
+        if (lastBtn) {
+          lastBtn.addEventListener('animationend', function (e) {
+            if (e.target === lastBtn) cleanup();
+          });
+        }
+        setTimeout(cleanup, 3000);
+      })();
+
+      /* =======================================================================
+         2. MOBILE MENU & DOWNLOAD MODAL + FACE UNLOCK SIMULATION
+         ======================================================================= */
+      var bar = document.getElementById('topBar');
+      var menuBtn = document.getElementById('menu-btn');
+      var downloadModal = document.getElementById('downloadModal');
+      var cardWindows = document.getElementById('cardWindows');
+      var cardMobile = document.getElementById('cardMobile');
+      var toastEl = document.getElementById('toast');
+      var toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2500);
+      }
+
+      function setMenuOpen(open) {
+        bar.dataset.open = open ? 'true' : 'false';
+        menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+      }
+      setMenuOpen(false);
+
+      menuBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setMenuOpen(bar.dataset.open !== 'true');
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!bar.contains(e.target)) setMenuOpen(false);
+      });
+
+      function openDownloadModal(platform) {
+        setMenuOpen(false);
+        cardWindows.classList.toggle('highlighted', platform === 'windows');
+        cardMobile.classList.toggle('highlighted', platform === 'android' || platform === 'mobile');
+        downloadModal.classList.add('open');
+      }
+
+      function closeDownloadModal() {
+        downloadModal.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-open-download]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          if (btn.tagName === 'A') e.preventDefault();
+          openDownloadModal(btn.getAttribute('data-open-download'));
+        });
+      });
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeDownloadModal);
+      downloadModal.addEventListener('click', function (e) {
+        if (e.target === downloadModal) closeDownloadModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          setMenuOpen(false);
+          closeDownloadModal();
+        }
+      });
+
+      /**
+       * Checks if the installer file exists in public/downloads/ before downloading,
+       * falling back to a clear status toast during development.
+       */
+      function triggerInstallerDownload(fileUrl, fileName, freq, readyMsg, pendingMsg) {
+        playCoinChime(freq);
+        try {
+          fetch(fileUrl, { method: 'HEAD' }).then(function (res) {
+            if (res.ok) {
+              var a = document.createElement('a');
+              a.href = fileUrl;
+              a.download = fileName;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              showToast(readyMsg);
+            } else {
+              showToast(pendingMsg);
+            }
+          }).catch(function () {
+            showToast(pendingMsg);
+          });
+        } catch (_) {
+          showToast(pendingMsg);
+        }
+      }
+
+      document.getElementById('dlWindowsBtn').addEventListener('click', function () {
+        triggerInstallerDownload(
+          '/downloads/Fintrace-Setup.exe',
+          'Fintrace-Setup.exe',
+          740,
+          'Mengunduh Fintrace-Setup.exe (Windows 10/11)...',
+          'Installer Windows belum di-build. Taruh file di public/downloads/Fintrace-Setup.exe atau coba Web App.'
+        );
+      });
+
+      document.getElementById('dlMobileBtn').addEventListener('click', function () {
+        triggerInstallerDownload(
+          '/downloads/Fintrace-Android.apk',
+          'Fintrace-Android.apk',
+          880,
+          'Mengunduh Fintrace-Android.apk...',
+          'APK Android belum di-build. Taruh file di public/downloads/Fintrace-Android.apk atau coba Web App.'
+        );
+      });
+
+      // Interactive Face Unlock Simulation
+      var faceDemoBox = document.getElementById('faceDemoBox');
+      var faceStatusText = document.getElementById('faceStatusText');
+      var faceScanBtn = document.getElementById('faceScanBtn');
+      var faceScanning = false;
+
+      faceScanBtn.addEventListener('click', function () {
+        if (faceScanning) return;
+        faceScanning = true;
+        faceDemoBox.classList.remove('verified');
+        faceStatusText.textContent = 'Memindai wajah...';
+        faceScanBtn.textContent = 'Scanning';
+        playCoinChime(520);
+
+        setTimeout(function () {
+          faceDemoBox.classList.add('verified');
+          faceStatusText.textContent = 'Wajah Terverifikasi · Saldo Terbuka';
+          faceScanBtn.textContent = 'Ulangi';
+          faceScanning = false;
+          playCoinChime(1040);
+          showToast('Auto Face Unlock berhasil · Login instan tanpa password');
+        }, 950);
+      });
+
+      /* =======================================================================
+         3. SOFT WEBAUDIO CHIME FOR INTERACTIVE COINS & BANKNOTES
+         ======================================================================= */
+      var audioCtx = null;
+      function playCoinChime(freq) {
+        try {
+          if (!audioCtx) {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.32, now + 0.08);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } catch (_) {}
+      }
+
+      /* =======================================================================
+         4. SPACE-HUD BACKGROUND + INTERACTIVE LOWER-HALF FINANCE CANVAS ENGINE
+         ======================================================================= */
+      var canvas = document.getElementById('spaceHudCanvas');
+      var ctx = canvas.getContext('2d');
+      var W = window.innerWidth;
+      var H = window.innerHeight;
+      var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Smooth pointer parallax
+      var pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
+      // Twinkling stars (Space-HUD matching video, about.html & explore.html)
+      var STARS = Array.from({ length: 90 }, function (_, i) {
+        return {
+          x: ((i * 73.137) % 100) / 100,
+          y: ((i * 41.913 + 11) % 100) / 100,
+          r: 0.55 + ((i * 19) % 14) * 0.09,
+          phase: i * 1.43,
+          speed: 0.65 + ((i * 29) % 15) * 0.11
+        };
+      });
+
+      // Rising ambient shimmer particles in lower finance zone
+      var RISERS = Array.from({ length: 34 }, function (_, i) {
+        return {
+          x: ((i * 37.7 + 9) % 100) / 100,
+          y: 0.52 + ((i * 23.1) % 48) / 100,
+          speed: 0.022 + (i % 7) * 0.006,
+          r: 1.0 + (i % 3) * 0.65,
+          gold: i % 3 === 0,
+          phase: i * 0.9
+        };
+      });
+
+      // Interactive bursts & floating +Rp labels on click/tap
+      var bursts = [];
+      var floatLabels = [];
+      var wavePulse = 0;
+
+      // Dynamic hitboxes rebuilt each frame for coin/banknote clicks
+      var interactiveHits = [];
+
+      // 3D Floating Glass Rupiah Banknotes configuration
+      var BANKNOTES = [
+        { denom: 'Rp 100.000', tag: 'SALDO MASUK', nx: 0.22, ny: 0.72, w: 158, h: 76, rot: -0.17, bobSpd: 0.85, ph: 0.4, tone: 'crimson-ice', val: '+Rp 100.000' },
+        { denom: 'Rp 50.000',  tag: 'AUTO AUDIT',  nx: 0.79, ny: 0.70, w: 154, h: 74, rot: 0.15,  bobSpd: 0.92, ph: 2.1, tone: 'cobalt-ice',  val: '+Rp 50.000' },
+        { denom: 'Rp 20.000',  tag: 'CASHFLOW',    nx: 0.34, ny: 0.86, w: 136, h: 66, rot: 0.09,  bobSpd: 1.05, ph: 4.0, tone: 'sage-glass',  val: '+Rp 20.000' }
+      ];
+
+      // 3D Spinning Metallic Coins configuration
+      var SPIN_COINS = [
+        { symbol: 'Rp', nx: 0.14, ny: 0.83, r: 29, spinSpd: 1.35, ph: 0.2, theme: 'gold',   val: '+Rp 25.000' },
+        { symbol: 'Rp', nx: 0.67, ny: 0.84, r: 27, spinSpd: 1.18, ph: 1.9, theme: 'silver', val: '+Rp 50.000' },
+        { symbol: 'F',  nx: 0.88, ny: 0.81, r: 25, spinSpd: 1.52, ph: 3.4, theme: 'sage',   val: '+Rp 15.000' },
+        { symbol: '$',  nx: 0.41, ny: 0.73, r: 21, spinSpd: 1.65, ph: 5.1, theme: 'gold',   val: '+$12.00' },
+        { symbol: '€',  nx: 0.60, ny: 0.73, r: 20, spinSpd: 1.48, ph: 2.8, theme: 'silver', val: '+€10.00' }
+      ];
+
+      // 3D Coin Stacks near lower-center horizon
+      var COIN_STACKS = [
+        { nx: 0.445, ny: 0.915, count: 6, rx: 32, ry: 11, theme: 'silver', ph: 0.0, val: '+Rp 300.000' },
+        { nx: 0.500, ny: 0.935, count: 9, rx: 38, ry: 13, theme: 'gold',   ph: 1.2, val: '+Rp 1.000.000', heroMark: true },
+        { nx: 0.555, ny: 0.915, count: 5, rx: 31, ry: 11, theme: 'sage',   ph: 2.4, val: '+Rp 250.000' }
+      ];
+
+      function resizeCanvas() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+
+      /**
+       * Draws the official Fintrace geometric staircase-F logo onto 2D canvas.
+       */
+      function drawFintraceLogoCanvas(c, x, y, size, color) {
+        var s = size / 100;
+        c.save();
+        c.translate(x - size * 0.5, y - size * 0.5);
+        c.scale(s, s);
+        c.fillStyle = color;
+
+        // Upper F arm
+        c.beginPath();
+        c.moveTo(52, 6);
+        c.lineTo(86, 6);
+        c.lineTo(86, 24);
+        c.lineTo(56, 24);
+        c.lineTo(56, 33);
+        c.lineTo(39, 50);
+        c.lineTo(39, 19);
+        c.closePath();
+        c.fill();
+
+        // Lower staircase + slanted middle bar
+        c.beginPath();
+        c.moveTo(14, 94);
+        c.lineTo(14, 76);
+        c.lineTo(27, 76);
+        c.lineTo(27, 58);
+        c.lineTo(39, 58);
+        c.lineTo(56, 41);
+        c.lineTo(81, 41);
+        c.lineTo(70, 58);
+        c.lineTo(54, 58);
+        c.lineTo(54, 76);
+        c.lineTo(41, 76);
+        c.lineTo(41, 94);
+        c.closePath();
+        c.fill();
+        c.restore();
+      }
+
+      function drawRoundedRectPath(c, x, y, w, h, r) {
+        var rad = Math.min(r, w * 0.5, h * 0.5);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.lineTo(x + w - rad, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rad);
+        c.lineTo(x + w, y + h - rad);
+        c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        c.lineTo(x + rad, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rad);
+        c.lineTo(x, y + rad);
+        c.quadraticCurveTo(x, y, x + rad, y);
+        c.closePath();
+      }
+
+      function drawStarburst(x, y, radius, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        var glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 2.2);
+        glow.addColorStop(0, 'rgba(235, 246, 255, ' + alpha + ')');
+        glow.addColorStop(0.45, 'rgba(157, 184, 210, ' + (alpha * 0.42) + ')');
+        glow.addColorStop(1, 'rgba(157, 184, 210, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(244, 250, 255, ' + alpha + ')';
+        ctx.lineWidth = Math.max(1, radius * 0.13);
+        ctx.beginPath();
+        ctx.moveTo(-radius * 1.75, 0);
+        ctx.lineTo(radius * 1.75, 0);
+        ctx.moveTo(0, -radius * 1.75);
+        ctx.lineTo(0, radius * 1.75);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(216, 232, 220, ' + (alpha * 0.52) + ')';
+        ctx.lineWidth = Math.max(0.8, radius * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.82, -radius * 0.82);
+        ctx.lineTo(radius * 0.82, radius * 0.82);
+        ctx.moveTo(radius * 0.82, -radius * 0.82);
+        ctx.lineTo(-radius * 0.82, radius * 0.82);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCornerRail(pts, t, phaseOffset) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(182, 206, 228, 0.21)';
+        ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (var i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i][0], pts[i][1]);
+        }
+        ctx.stroke();
+
+        // Traveling comet pulse
+        var prog = ((t * 0.21 + phaseOffset) % 1 + 1) % 1;
+        var totalSegs = pts.length - 1;
+        var scaled = prog * totalSegs;
+        var segIdx = Math.min(totalSegs - 1, Math.floor(scaled));
+        var localT = scaled - segIdx;
+        var p0 = pts[segIdx];
+        var p1 = pts[segIdx + 1];
+        var px = p0[0] + (p1[0] - p0[0]) * localT;
+        var py = p0[1] + (p1[1] - p0[1]) * localT;
+        var pulseAlpha = Math.sin(prog * Math.PI);
+
+        if (pulseAlpha > 0.05) {
+          var g = ctx.createRadialGradient(px, py, 0, px, py, 24);
+          g.addColorStop(0, 'rgba(238, 248, 255, ' + (pulseAlpha * 0.85) + ')');
+          g.addColorStop(0.5, 'rgba(157, 184, 210, ' + (pulseAlpha * 0.34) + ')');
+          g.addColorStop(1, 'rgba(157, 184, 210, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, py, 24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        var bend = pts[1];
+        var glint = 0.38 + 0.44 * Math.sin(t * 1.45 + phaseOffset * 6.28);
+        drawStarburst(bend[0], bend[1], 7, glint);
+        ctx.restore();
+      }
+
+      /* -----------------------------------------------------------------------
+         4A. SPACE-HUD BACKGROUND PASS (OBSIDIAN · ICE BLUE · PALE SAGE)
+         ----------------------------------------------------------------------- */
+      function renderSpaceHudBase(t) {
+        ctx.fillStyle = '#020305';
+        ctx.fillRect(0, 0, W, H);
+
+        // Breathing 10-second mist cycle
+        var breath = Math.sin(t * 0.628);
+        var iceAlpha = 0.23 + 0.10 * breath;
+        var sageAlpha = 0.21 - 0.08 * breath;
+
+        // Top-right frosted ice-blue aura
+        var trX = W * (0.86 + 0.03 * Math.cos(t * 0.24)) - pointer.x * 16;
+        var trY = H * (0.14 + 0.03 * Math.sin(t * 0.28)) - pointer.y * 12;
+        var trG = ctx.createRadialGradient(trX, trY, 10, trX, trY, Math.max(W, H) * 0.60);
+        trG.addColorStop(0, 'rgba(157, 184, 210, ' + iceAlpha + ')');
+        trG.addColorStop(0.45, 'rgba(110, 148, 184, ' + (iceAlpha * 0.34) + ')');
+        trG.addColorStop(1, 'rgba(2, 3, 5, 0)');
+        ctx.fillStyle = trG;
+        ctx.fillRect(0, 0, W, H);
+
+        // Bottom-left pale sage-white mist
+        var blX = W * (0.14 + 0.03 * Math.sin(t * 0.21)) + pointer.x * 14;
+        var blY = H * (0.86 + 0.03 * Math.cos(t * 0.26)) + pointer.y * 10;
+        var blG = ctx.createRadialGradient(blX, blY, 10, blX, blY, Math.max(W, H) * 0.56);
+        blG.addColorStop(0, 'rgba(216, 232, 220, ' + sageAlpha + ')');
+        blG.addColorStop(0.48, 'rgba(156, 190, 174, ' + (sageAlpha * 0.30) + ')');
+        blG.addColorStop(1, 'rgba(2, 3, 5, 0)');
+        ctx.fillStyle = blG;
+        ctx.fillRect(0, 0, W, H);
+
+        // Twinkling starfield
+        for (var i = 0; i < STARS.length; i++) {
+          var s = STARS[i];
+          var a = 0.14 + 0.50 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          ctx.fillStyle = 'rgba(232, 242, 252, ' + a + ')';
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5 vertical light lanes in lower-center with alternating falling beams
+        var laneCount = 5;
+        var laneSpan = Math.min(W * 0.34, 420);
+        var laneStartX = W * 0.5 - laneSpan * 0.5;
+        var laneTop = H * 0.48;
+        var laneBot = H * 0.99;
+
+        for (var j = 0; j < laneCount; j++) {
+          var lx = laneStartX + (laneSpan / (laneCount - 1)) * j;
+          var lineG = ctx.createLinearGradient(lx, laneTop, lx, laneBot);
+          lineG.addColorStop(0, 'rgba(157, 184, 210, 0)');
+          lineG.addColorStop(0.35, 'rgba(157, 184, 210, 0.16)');
+          lineG.addColorStop(1, 'rgba(216, 232, 220, 0.24)');
+          ctx.strokeStyle = lineG;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(lx, laneTop);
+          ctx.lineTo(lx, laneBot);
+          ctx.stroke();
+
+          var spd = 0.25 + (j % 2) * 0.08;
+          var bp = (t * spd + j * 0.37) % 1.35;
+          if (bp <= 1.0) {
+            var by = laneTop + (laneBot - laneTop) * bp;
+            var bLen = H * 0.14;
+            var bG = ctx.createLinearGradient(lx, by - bLen, lx, by);
+            bG.addColorStop(0, 'rgba(235, 246, 255, 0)');
+            bG.addColorStop(0.75, 'rgba(195, 224, 246, 0.55)');
+            bG.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
+            ctx.strokeStyle = bG;
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            ctx.moveTo(lx, Math.max(laneTop, by - bLen));
+            ctx.lineTo(lx, by);
+            ctx.stroke();
+          }
+        }
+
+        // 4 corner angled HUD circuit rails
+        var m = Math.min(W, H) * 0.05;
+        var arm = Math.min(W, H) * 0.135;
+        var diag = arm * 0.42;
+        drawCornerRail([[m, m + arm], [m, m + diag], [m + diag, m], [m + arm * 1.4, m]], t, 0.0);
+        drawCornerRail([[W - m - arm * 1.4, m], [W - m - diag, m], [W - m, m + diag], [W - m, m + arm]], t, 0.25);
+        drawCornerRail([[m, H - m - arm], [m, H - m - diag], [m + diag, H - m], [m + arm * 1.4, H - m]], t, 0.5);
+        drawCornerRail([[W - m - arm * 1.4, H - m], [W - m - diag, H - m], [W - m, H - m - diag], [W - m, H - m - arm]], t, 0.75);
+      }
+
+      /* -----------------------------------------------------------------------
+         4B. LOWER-HALF INTERACTIVE FINANCE STAGE (HORIZON, WAVES, COINS, BILLS)
+         ----------------------------------------------------------------------- */
+      function renderFinanceHorizonAndWaves(t) {
+        var horizonY = H * (W < 640 ? 0.67 : 0.635);
+
+        // Luminous horizon dome glow (softened for clean transparency)
+        var domeG = ctx.createRadialGradient(W * 0.5, horizonY + H * 0.14, 12, W * 0.5, horizonY + H * 0.16, W * 0.52);
+        domeG.addColorStop(0, 'rgba(157, 184, 210, ' + (0.14 + wavePulse * 0.10).toFixed(3) + ')');
+        domeG.addColorStop(0.45, 'rgba(216, 232, 220, ' + (0.04 + wavePulse * 0.05).toFixed(3) + ')');
+        domeG.addColorStop(1, 'rgba(2, 3, 5, 0)');
+        ctx.fillStyle = domeG;
+        ctx.fillRect(0, horizonY - H * 0.15, W, H - horizonY + H * 0.15);
+
+        // Perspective grid floor below horizon
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, horizonY, W, H - horizonY);
+        ctx.clip();
+
+        var vanishX = W * 0.5 + pointer.x * 26;
+        var vanishY = horizonY - H * 0.04;
+        ctx.strokeStyle = 'rgba(157, 184, 210, ' + (0.045 + wavePulse * 0.05).toFixed(3) + ')';
+        ctx.lineWidth = 1;
+
+        // Perspective radial lines
+        var cols = 14;
+        for (var c = -cols; c <= cols; c++) {
+          var bx = W * 0.5 + c * (W * 0.11);
+          ctx.beginPath();
+          ctx.moveTo(vanishX, vanishY);
+          ctx.lineTo(bx, H + 40);
+          ctx.stroke();
+        }
+
+        // Animated scrolling horizontal perspective lines
+        var rows = 7;
+        for (var r = 0; r < rows; r++) {
+          var frac = ((r / rows) + (t * 0.085)) % 1;
+          var py = horizonY + Math.pow(frac, 2.05) * (H - horizonY);
+          var alpha = (0.02 + 0.065 * frac) + wavePulse * 0.06;
+          ctx.strokeStyle = 'rgba(182, 208, 228, ' + alpha.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(W, py);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Ultra-transparent horizon arc line (softly illuminates on Sync tap)
+        var arcG = ctx.createLinearGradient(W * 0.08, horizonY, W * 0.92, horizonY);
+        arcG.addColorStop(0, 'rgba(157, 184, 210, 0)');
+        arcG.addColorStop(0.3, 'rgba(157, 184, 210, ' + (0.05 + wavePulse * 0.18).toFixed(3) + ')');
+        arcG.addColorStop(0.5, 'rgba(232, 244, 238, ' + (0.09 + wavePulse * 0.28).toFixed(3) + ')');
+        arcG.addColorStop(0.7, 'rgba(157, 184, 210, ' + (0.05 + wavePulse * 0.18).toFixed(3) + ')');
+        arcG.addColorStop(1, 'rgba(157, 184, 210, 0)');
+        ctx.strokeStyle = arcG;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.06, horizonY + 10);
+        ctx.quadraticCurveTo(W * 0.5, horizonY - 12, W * 0.94, horizonY + 10);
+        ctx.stroke();
+
+        // Translucent whisper-thin cashflow waves (near-transparent by default, gentle glow on tap)
+        var sageStroke = (0.065 + wavePulse * 0.22).toFixed(3);
+        var sageFill = (0.012 + wavePulse * 0.035).toFixed(3);
+        var iceStroke = (0.060 + wavePulse * 0.20).toFixed(3);
+        var iceFill = (0.010 + wavePulse * 0.030).toFixed(3);
+        drawCashflowWave(t, horizonY + H * 0.11, 20, 0.0046, 0.95, 'rgba(216, 232, 220, ' + sageStroke + ')', 'rgba(216, 232, 220, ' + sageFill + ')');
+        drawCashflowWave(t, horizonY + H * 0.15, 16, 0.0058, -0.72, 'rgba(157, 184, 210, ' + iceStroke + ')', 'rgba(157, 184, 210, ' + iceFill + ')');
+      }
+
+      function drawCashflowWave(t, baseY, amp, freq, speed, strokeCol, fillCol) {
+        ctx.save();
+        ctx.beginPath();
+        var step = Math.max(12, Math.round(W / 72));
+        for (var x = 0; x <= W + step; x += step) {
+          var y = baseY
+            + Math.sin(x * freq + t * speed) * amp
+            + Math.cos(x * freq * 0.55 - t * speed * 0.7) * (amp * 0.45);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.35;
+        ctx.stroke();
+
+        ctx.lineTo(W + step, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function getCoinPalette(theme) {
+        if (theme === 'gold') {
+          return {
+            edgeA: '#7a6337',
+            edgeB: '#e6cb8e',
+            edgeC: '#634f2b',
+            faceA: '#f4e0b1',
+            faceB: '#bfa062',
+            faceC: '#7b6335',
+            rim: 'rgba(255, 244, 214, 0.78)',
+            ink: '#2d2210',
+            glow: 'rgba(236, 204, 134, 0.28)'
+          };
+        }
+        if (theme === 'sage') {
+          return {
+            edgeA: '#3d544c',
+            edgeB: '#c5dfd1',
+            edgeC: '#293a35',
+            faceA: '#d8e8dc',
+            faceB: '#85a699',
+            faceC: '#3e574f',
+            rim: 'rgba(232, 248, 238, 0.72)',
+            ink: '#0d1a16',
+            glow: 'rgba(216, 232, 220, 0.25)'
+          };
+        }
+        return {
+          edgeA: '#4c5e70',
+          edgeB: '#d6e5f3',
+          edgeC: '#2c3947',
+          faceA: '#e4eff9',
+          faceB: '#9db8d2',
+          faceC: '#556d84',
+          rim: 'rgba(240, 248, 255, 0.76)',
+          ink: '#101b27',
+          glow: 'rgba(157, 184, 210, 0.26)'
+        };
+      }
+
+      function renderCoinStacks(t, sf) {
+        for (var i = 0; i < COIN_STACKS.length; i++) {
+          var st = COIN_STACKS[i];
+          var pal = getCoinPalette(st.theme);
+          var cx = st.nx * W + pointer.x * 16;
+          var baseY = st.ny * H + Math.sin(t * 1.15 + st.ph) * 4 * sf + pointer.y * 8;
+          var rx = st.rx * sf;
+          var ry = st.ry * sf;
+          var thickness = 7.2 * sf;
+
+          // Soft ground shadow
+          var shG = ctx.createRadialGradient(cx, baseY + ry * 0.7, 4, cx, baseY + ry * 0.7, rx * 1.9);
+          shG.addColorStop(0, pal.glow);
+          shG.addColorStop(0.55, 'rgba(2, 4, 8, 0.55)');
+          shG.addColorStop(1, 'rgba(2, 4, 8, 0)');
+          ctx.fillStyle = shG;
+          ctx.beginPath();
+          ctx.ellipse(cx, baseY + ry * 0.7, rx * 1.9, ry * 1.6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Draw coins bottom-to-top
+          var topCy = baseY;
+          for (var c = 0; c < st.count; c++) {
+            var cy = baseY - c * (thickness * 0.92);
+            topCy = cy;
+
+            // Cylindrical metallic rim
+            var sideG = ctx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+            sideG.addColorStop(0, pal.edgeC);
+            sideG.addColorStop(0.28, pal.edgeB);
+            sideG.addColorStop(0.62, pal.edgeA);
+            sideG.addColorStop(0.88, pal.edgeB);
+            sideG.addColorStop(1, pal.edgeC);
+
+            ctx.fillStyle = sideG;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + thickness, rx, ry, 0, 0, Math.PI);
+            ctx.lineTo(cx - rx, cy);
+            ctx.ellipse(cx, cy, rx, ry, 0, Math.PI, 0, true);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle reeded coin edge ticks
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 0.8;
+            ctx.beginPath();
+            ctx.moveTo(cx - rx * 0.45, cy + ry * 0.85);
+            ctx.lineTo(cx - rx * 0.45, cy + ry * 0.85 + thickness * 0.7);
+            ctx.moveTo(cx + rx * 0.22, cy + ry * 0.95);
+            ctx.lineTo(cx + rx * 0.22, cy + ry * 0.95 + thickness * 0.7);
+            ctx.stroke();
+
+            // Top face of each coin
+            var topG = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+            topG.addColorStop(0, pal.faceA);
+            topG.addColorStop(0.55, pal.faceB);
+            topG.addColorStop(1, pal.faceC);
+            ctx.fillStyle = topG;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = pal.rim;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // Inner engraved ring on topmost coin
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.ellipse(cx, topCy, rx * 0.76, ry * 0.76, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (st.heroMark) {
+            ctx.translate(cx, topCy);
+            ctx.scale(1, ry / rx);
+            drawFintraceLogoCanvas(ctx, 0, 0, rx * 0.92, pal.ink);
+          } else {
+            ctx.fillStyle = pal.ink;
+            ctx.font = '700 ' + Math.round(11 * sf) + 'px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Rp', cx, topCy);
+          }
+          ctx.restore();
+
+          interactiveHits.push({
+            x: cx,
+            y: (baseY + topCy) * 0.5,
+            r: Math.max(rx * 1.15, (baseY - topCy) * 0.55),
+            val: st.val,
+            gold: st.theme === 'gold'
+          });
+        }
+      }
+
+      function renderSpinningCoins(t, sf) {
+        for (var i = 0; i < SPIN_COINS.length; i++) {
+          var coin = SPIN_COINS[i];
+          var pal = getCoinPalette(coin.theme);
+          var cx = coin.nx * W + pointer.x * (22 + (i % 3) * 6);
+          var cy = coin.ny * H + Math.sin(t * 1.35 + coin.ph) * 9 * sf + pointer.y * 12;
+          var r = coin.r * sf;
+          var angle = t * coin.spinSpd + coin.ph;
+          var cosA = Math.cos(angle);
+          var faceW = Math.max(2.6, Math.abs(cosA) * r);
+          var edgeDepth = (1 - Math.abs(cosA)) * 7.5 * sf + 2.4 * sf;
+          var edgeDir = Math.sin(angle) >= 0 ? 1 : -1;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.sin(t * 0.8 + coin.ph) * 0.14);
+
+          // Soft ambient aura
+          var aura = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.75);
+          aura.addColorStop(0, pal.glow);
+          aura.addColorStop(1, 'rgba(2, 4, 8, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.75, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3D extruded coin edge
+          ctx.fillStyle = pal.edgeA;
+          ctx.beginPath();
+          ctx.ellipse(edgeDir * edgeDepth, 0, faceW, r, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Coin front metallic face
+          var faceG = ctx.createLinearGradient(-faceW, -r, faceW, r);
+          faceG.addColorStop(0, pal.faceA);
+          faceG.addColorStop(0.5, pal.faceB);
+          faceG.addColorStop(1, pal.faceC);
+          ctx.fillStyle = faceG;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, faceW, r, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = pal.rim;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
+          // Inner ring & symbol when facing viewer
+          if (Math.abs(cosA) > 0.24) {
+            ctx.save();
+            ctx.scale(Math.abs(cosA), 1);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.74, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (coin.symbol === 'F') {
+              drawFintraceLogoCanvas(ctx, 0, 0, r * 0.9, pal.ink);
+            } else {
+              ctx.fillStyle = pal.ink;
+              ctx.font = '700 ' + Math.round(r * 0.66) + 'px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(coin.symbol, 0, 1);
+            }
+            ctx.restore();
+          }
+          ctx.restore();
+
+          interactiveHits.push({
+            x: cx,
+            y: cy,
+            r: r * 1.25,
+            val: coin.val,
+            gold: coin.theme === 'gold'
+          });
+        }
+      }
+
+      function renderGlassBanknotes(t, sf) {
+        for (var i = 0; i < BANKNOTES.length; i++) {
+          var bill = BANKNOTES[i];
+          var cx = bill.nx * W + pointer.x * (26 - i * 4);
+          var cy = bill.ny * H + Math.sin(t * bill.bobSpd + bill.ph) * 10 * sf + pointer.y * 14;
+          var bw = bill.w * sf;
+          var bh = bill.h * sf;
+          var rot = bill.rot + Math.sin(t * 0.65 + bill.ph) * 0.045;
+
+          var borderCol = 'rgba(188, 214, 236, 0.40)';
+          var fillA = 'rgba(157, 184, 210, 0.16)';
+          var fillB = 'rgba(10, 16, 26, 0.72)';
+          var accentCol = '#d8e8dc';
+
+          if (bill.tone === 'crimson-ice') {
+            borderCol = 'rgba(238, 178, 192, 0.42)';
+            fillA = 'rgba(196, 118, 144, 0.17)';
+            fillB = 'rgba(16, 12, 22, 0.74)';
+            accentCol = '#f4cbd6';
+          } else if (bill.tone === 'cobalt-ice') {
+            borderCol = 'rgba(157, 196, 235, 0.45)';
+            fillA = 'rgba(110, 164, 224, 0.18)';
+            fillB = 'rgba(10, 16, 28, 0.74)';
+            accentCol = '#cde3fa';
+          } else {
+            borderCol = 'rgba(198, 228, 210, 0.42)';
+            fillA = 'rgba(148, 206, 178, 0.16)';
+            fillB = 'rgba(9, 18, 18, 0.74)';
+            accentCol = '#d8f0e2';
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+
+          // Drop shadow
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.52)';
+          ctx.shadowBlur = 22 * sf;
+          ctx.shadowOffsetY = 10 * sf;
+
+          // Smoked-glass bill body
+          var g = ctx.createLinearGradient(-bw * 0.5, -bh * 0.5, bw * 0.5, bh * 0.5);
+          g.addColorStop(0, fillA);
+          g.addColorStop(1, fillB);
+          drawRoundedRectPath(ctx, -bw * 0.5, -bh * 0.5, bw, bh, 10 * sf);
+          ctx.fillStyle = g;
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = borderCol;
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+
+          // Inner fine security frame
+          drawRoundedRectPath(ctx, -bw * 0.5 + 6 * sf, -bh * 0.5 + 6 * sf, bw - 12 * sf, bh - 12 * sf, 6 * sf);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+
+          // Animated diagonal glass sheen sweep
+          ctx.save();
+          drawRoundedRectPath(ctx, -bw * 0.5, -bh * 0.5, bw, bh, 10 * sf);
+          ctx.clip();
+          var sheenX = (((t * 0.42 + bill.ph) % 2.4) - 0.7) * bw;
+          var sheenG = ctx.createLinearGradient(sheenX - 24, -bh * 0.5, sheenX + 24, bh * 0.5);
+          sheenG.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          sheenG.addColorStop(0.5, 'rgba(255, 255, 255, 0.16)');
+          sheenG.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = sheenG;
+          ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh);
+          ctx.restore();
+
+          // Official Fintrace watermark on left side of bill
+          drawFintraceLogoCanvas(ctx, -bw * 0.31, 0, bh * 0.44, 'rgba(255, 255, 255, 0.34)');
+
+          // Tag & Denomination text
+          ctx.textAlign = 'right';
+          ctx.fillStyle = accentCol;
+          ctx.font = '600 ' + Math.round(8.5 * sf) + 'px "JetBrains Mono", monospace';
+          ctx.fillText(bill.tag, bw * 0.41, -bh * 0.14);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 ' + Math.round(14.5 * sf) + 'px "Inter", sans-serif';
+          ctx.fillText(bill.denom, bw * 0.41, bh * 0.19);
+
+          ctx.restore();
+
+          interactiveHits.push({
+            x: cx,
+            y: cy,
+            r: Math.max(bw, bh) * 0.42,
+            val: bill.val,
+            gold: bill.tone === 'crimson-ice'
+          });
+        }
+      }
+
+      function renderFloatingTxCards(t, sf) {
+        if (W < 520) return;
+
+        var cards = [
+          {
+            nx: 0.25,
+            ny: 0.565,
+            title: '+Rp 9.500.000',
+            sub: 'BCA · Gaji · SPF/DKIM ✓',
+            dot: '#72e3ad',
+            ph: 0.6,
+            val: '+Rp 9.500.000'
+          },
+          {
+            nx: 0.75,
+            ny: 0.565,
+            title: '-Rp 54.000',
+            sub: 'QRIS · Kopi · Gemini AI ✓',
+            dot: '#9db8d2',
+            ph: 2.3,
+            val: 'Auto-Categorized ✓'
+          }
+        ];
+
+        for (var i = 0; i < cards.length; i++) {
+          var c = cards[i];
+          var cw = 186 * sf;
+          var ch = 48 * sf;
+          var cx = c.nx * W + pointer.x * 14;
+          var cy = c.ny * H + Math.sin(t * 0.95 + c.ph) * 6 * sf + pointer.y * 8;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          drawRoundedRectPath(ctx, -cw * 0.5, -ch * 0.5, cw, ch, 11 * sf);
+          ctx.fillStyle = 'rgba(8, 13, 21, 0.72)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(188, 214, 236, 0.24)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // Status dot
+          ctx.fillStyle = c.dot;
+          ctx.beginPath();
+          ctx.arc(-cw * 0.5 + 16 * sf, 0, 4 * sf, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Text
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '600 ' + Math.round(12 * sf) + 'px "Inter", sans-serif';
+          ctx.fillText(c.title, -cw * 0.5 + 29 * sf, -4 * sf);
+
+          ctx.fillStyle = 'rgba(214, 228, 240, 0.66)';
+          ctx.font = '500 ' + Math.round(8.6 * sf) + 'px "JetBrains Mono", monospace';
+          ctx.fillText(c.sub, -cw * 0.5 + 29 * sf, 11 * sf);
+
+          ctx.restore();
+
+          interactiveHits.push({
+            x: cx,
+            y: cy,
+            r: cw * 0.42,
+            val: c.val,
+            gold: i === 0
+          });
+        }
+      }
+
+      function renderRisingParticlesAndBursts(t, dt) {
+        // Ambient rising sparkles in lower finance area
+        for (var i = 0; i < RISERS.length; i++) {
+          var p = RISERS[i];
+          p.y -= p.speed * dt;
+          if (p.y < 0.50) {
+            p.y = 0.99;
+            p.x = ((p.x * 100 + 23) % 94 + 3) / 100;
+          }
+          var fade = Math.sin(((p.y - 0.50) / 0.49) * Math.PI);
+          var px = p.x * W + Math.sin(t * 1.2 + p.phase) * 10;
+          var py = p.y * H;
+          ctx.fillStyle = p.gold
+            ? 'rgba(240, 212, 146, ' + (fade * 0.45).toFixed(3) + ')'
+            : 'rgba(190, 220, 242, ' + (fade * 0.42).toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(px, py, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Click/tap particle bursts
+        for (var b = bursts.length - 1; b >= 0; b--) {
+          var bp = bursts[b];
+          bp.x += bp.vx * dt;
+          bp.y += bp.vy * dt;
+          bp.vy += 190 * dt;
+          bp.life -= dt;
+          if (bp.life <= 0) {
+            bursts.splice(b, 1);
+            continue;
+          }
+          var al = bp.life / bp.maxLife;
+          ctx.fillStyle = bp.gold
+            ? 'rgba(246, 222, 160, ' + al.toFixed(3) + ')'
+            : 'rgba(216, 238, 228, ' + al.toFixed(3) + ')';
+          ctx.beginPath();
+          ctx.arc(bp.x, bp.y, bp.r * al, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Floating +Rp / Synced ✓ feedback labels
+        for (var f = floatLabels.length - 1; f >= 0; f--) {
+          var fl = floatLabels[f];
+          fl.y -= 42 * dt;
+          fl.life -= dt;
+          if (fl.life <= 0) {
+            floatLabels.splice(f, 1);
+            continue;
+          }
+          var la = Math.min(1, (fl.life / fl.maxLife) * 1.4);
+          ctx.save();
+          ctx.font = '600 12.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = fl.gold
+            ? 'rgba(248, 226, 168, ' + la.toFixed(3) + ')'
+            : 'rgba(216, 240, 228, ' + la.toFixed(3) + ')';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          ctx.shadowBlur = 10;
+          ctx.fillText(fl.text, fl.x, fl.y);
+          ctx.restore();
+        }
+      }
+
+      function spawnBurst(x, y, label, isGold) {
+        wavePulse = 1.0;
+        for (var i = 0; i < 16; i++) {
+          var ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
+          var spd = 55 + Math.random() * 115;
+          bursts.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 45,
+            r: 1.8 + Math.random() * 2.2,
+            life: 0.55 + Math.random() * 0.25,
+            maxLife: 0.8,
+            gold: isGold
+          });
+        }
+        floatLabels.push({
+          x: x,
+          y: y - 10,
+          text: label,
+          life: 1.05,
+          maxLife: 1.05,
+          gold: isGold
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         4C. INTERACTIVE POINTER PARALLAX & CLICK / TAP SYNC TRIGGER
+         ----------------------------------------------------------------------- */
+      window.addEventListener('pointermove', function (e) {
+        pointer.tx = (e.clientX / Math.max(W, 1) - 0.5) * 2;
+        pointer.ty = (e.clientY / Math.max(H, 1) - 0.5) * 2;
+
+        var over = false;
+        for (var i = 0; i < interactiveHits.length; i++) {
+          var h = interactiveHits[i];
+          var dx = e.clientX - h.x;
+          var dy = e.clientY - h.y;
+          if (dx * dx + dy * dy <= h.r * h.r) {
+            over = true;
+            break;
+          }
+        }
+        canvas.style.cursor = over ? 'pointer' : (e.clientY > H * 0.58 ? 'crosshair' : 'default');
+      }, { passive: true });
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (downloadModal.classList.contains('open')) return;
+        var rect = canvas.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+
+        for (var i = interactiveHits.length - 1; i >= 0; i--) {
+          var h = interactiveHits[i];
+          var dx = x - h.x;
+          var dy = y - h.y;
+          if (dx * dx + dy * dy <= h.r * h.r) {
+            spawnBurst(x, y, h.val, h.gold);
+            playCoinChime(h.gold ? 880 : 660);
+            return;
+          }
+        }
+
+        // Clicking anywhere on the lower transparent finance wave triggers Synced ✓
+        if (y > H * 0.56) {
+          spawnBurst(x, y, 'Synced ✓', false);
+          playCoinChime(580);
+        }
+      });
+
+      var lastTime = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        var dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        var t = now * 0.001;
+
+        pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 5);
+        pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 5);
+        wavePulse = Math.max(0, wavePulse - dt * 1.4);
+        interactiveHits.length = 0;
+        var scaleFactor = Math.max(0.68, Math.min(1.12, Math.min(W / 1360, H / 760)));
+
+        renderSpaceHudBase(t);
+        renderFinanceHorizonAndWaves(t);
+        renderCoinStacks(t, scaleFactor);
+        renderSpinningCoins(t, scaleFactor);
+        renderGlassBanknotes(t, scaleFactor);
+        renderFloatingTxCards(t, scaleFactor);
+        renderRisingParticlesAndBursts(t, dt);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        resizeCanvas();
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
 </html>

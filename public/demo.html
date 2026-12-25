@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Fintrace App — Facet Smoked-Glass Finance Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+  :root {
+    --bg: #020305;
+    --slab: rgba(18, 21, 28, 0.72);
+    --slab-strong: rgba(15, 18, 24, 0.86);
+    --slab-hover: rgba(25, 30, 40, 0.82);
+    --rim: rgba(185, 220, 255, 0.14);
+    --rim-bright: rgba(143, 211, 255, 0.34);
+    --ice: #8fd3ff;
+    --sage: #6ee7b7;
+    --sage-solid: #36d67e;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --text: #eef3f9;
+    --muted: rgba(218, 230, 244, 0.60);
+    --dim: rgba(206, 222, 240, 0.38);
+    --gap: 14px;
+    --radius: 18px;
+    --mx: 50%;
+    --my: 50%;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: rgba(111, 189, 255, 0.32); color: #fff; }
+
+  /* Space-HUD Backdrop + Three.js Facet Glass Canvas */
+  #hud-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 52% at 18% 12%, rgba(143, 211, 255, 0.08), transparent 70%),
+      radial-gradient(52% 46% at 86% 84%, rgba(110, 231, 183, 0.065), transparent 72%),
+      #020305;
+  }
+  #star-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.65; }
+  .hud-lanes {
+    position: absolute; inset: 0; display: flex; justify-content: space-evenly; opacity: 0.15;
+  }
+  .hud-lanes span {
+    width: 1px; height: 100%;
+    background: linear-gradient(180deg, transparent, rgba(143,211,255,0.28) 30%, rgba(110,231,183,0.18) 70%, transparent);
+  }
+  .hud-corner {
+    position: fixed; width: 20px; height: 20px; border-color: rgba(143,211,255,0.26);
+    border-style: solid; pointer-events: none; z-index: 4;
+  }
+  .hud-corner.tl { top: 10px; left: 10px; border-width: 1px 0 0 1px; }
+  .hud-corner.tr { top: 10px; right: 10px; border-width: 1px 1px 0 0; }
+  .hud-corner.bl { bottom: 10px; left: 10px; border-width: 0 0 1px 1px; }
+  .hud-corner.br { bottom: 10px; right: 10px; border-width: 0 1px 1px 0; }
+
+  #gl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  body.calm-mode #gl-canvas { opacity: 0.18; }
+
+  /* Main App Shell — Facet Slab Architecture */
+  #app-shell {
+    position: relative;
+    z-index: 2;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 18px 20px 88px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    transition: opacity 0.32s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  }
+  body.shattered #app-shell {
+    opacity: 0;
+    transform: scale(0.95) translateY(20px);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+
+  /* Thick Smoked-Glass Facet Slab */
+  .facet-slab {
+    position: relative;
+    background: linear-gradient(155deg, rgba(24, 28, 37, 0.78), rgba(12, 15, 21, 0.84));
+    border: 1px solid var(--rim);
+    border-radius: var(--radius);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    box-shadow:
+      0 20px 50px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.13),
+      inset 0 -1px 0 rgba(143, 211, 255, 0.05);
+    overflow: hidden;
+    transition: border-color 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  }
+  .facet-slab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(143, 211, 255, 0.13), rgba(110, 231, 183, 0.07) 42%, transparent 72%);
+    transition: opacity 0.28s ease;
+  }
+  .facet-slab:hover::before { opacity: 1; }
+  .facet-slab.lift:hover {
+    border-color: var(--rim-bright);
+    transform: translateY(-2px);
+    box-shadow:
+      0 26px 60px rgba(0, 0, 0, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 0 28px rgba(143, 211, 255, 0.08);
+  }
+  body.calm-mode .facet-slab.lift:hover { transform: none; }
+
+  /* Top Nav Slab */
+  .nav-slab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 18px;
+    flex-wrap: wrap;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .brand-name { font-size: 15.5px; font-weight: 600; letter-spacing: -0.02em; }
+  .brand-tag {
+    font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--dim); display: block; margin-top: 1px;
+  }
+
+  .nav-center {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 4px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font: 500 12.5px/1 'Inter', sans-serif;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+  .tab-btn.active {
+    color: #06130d;
+    background: linear-gradient(135deg, #eef4f9, #cdeee0);
+    font-weight: 600;
+  }
+  .badge-count {
+    font-size: 10.5px;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.2);
+    color: var(--amber);
+  }
+  .tab-btn.active .badge-count { background: rgba(6, 19, 13, 0.16); color: #06130d; }
+
+  .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pill-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text);
+    font: 500 12px/1 'Inter', sans-serif;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { border-color: var(--rim-bright); background: rgba(143, 211, 255, 0.1); color: #fff; }
+  .pill-btn.primary {
+    background: #eef3f8; color: #091017; border-color: transparent; font-weight: 600;
+  }
+  .pill-btn.primary:hover { background: var(--sage-solid); color: #04130b; }
+  .pill-btn.sage {
+    border-color: rgba(110, 231, 183, 0.34); background: rgba(110, 231, 183, 0.10); color: #9ff3cf;
+  }
+  .pill-btn.sage:hover { background: rgba(110, 231, 183, 0.22); border-color: var(--sage); color: #fff; }
+  .pill-btn.danger {
+    border-color: rgba(251, 113, 133, 0.32); background: rgba(251, 113, 133, 0.09); color: #fda4af;
+  }
+  .pill-btn.danger:hover { background: rgba(251, 113, 133, 0.2); border-color: var(--rose); color: #fff; }
+
+  .conn-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 34px; padding: 0 12px; border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    font-size: 12px; color: var(--muted); cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .conn-pill:hover { border-color: var(--rim-bright); color: #fff; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .dot.live { background: var(--sage-solid); box-shadow: 0 0 10px var(--sage-solid); }
+  .dot.err { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+
+  /* Workspace Grid Layout */
+  .sub-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 10px 16px;
+  }
+  .user-meta { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(143,211,255,0.28), rgba(110,231,183,0.28));
+    border: 1px solid rgba(255,255,255,0.18);
+    display: grid; place-items: center; font-weight: 600; font-size: 12px; color: #fff; overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .sub-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+  .sub-links a { color: var(--muted); text-decoration: none; transition: color 0.18s; }
+  .sub-links a:hover { color: var(--ice); }
+
+  .view-panel { display: none; flex-direction: column; gap: var(--gap); }
+  .view-panel.active { display: flex; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gap);
+  }
+  .kpi-card { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .kpi-label {
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .kpi-val {
+    font-size: clamp(21px, 2vw, 29px); font-weight: 600; letter-spacing: -0.03em;
+    background: linear-gradient(180deg, #f4f8fc, #bcc9d8);
+    -webkit-background-clip: text; color: transparent;
+  }
+  .kpi-val.sage { background: linear-gradient(180deg, #c6fce2, #5fd4a0); -webkit-background-clip: text; color: transparent; }
+  .kpi-val.rose { background: linear-gradient(180deg, #ffd4dc, #fb7185); -webkit-background-clip: text; color: transparent; }
+  .kpi-sub { font-size: 12px; color: var(--muted); }
+
+  /* Main Bento Grids */
+  .grid-2-1 { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--gap); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+  .card-pad { padding: 18px 20px; }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .card-title { font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; }
+  .card-sub { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+  /* Interactive Cashflow Bar Chart */
+  .seg-group {
+    display: inline-flex; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 2px;
+  }
+  .seg-btn {
+    background: transparent; border: none; color: var(--muted); font: 500 11px/1 'Inter', sans-serif;
+    padding: 6px 9px; border-radius: 6px; cursor: pointer;
+  }
+  .seg-btn.active { background: rgba(143,211,255,0.16); color: #e8f5ff; }
+
+  .chart-wrap { position: relative; height: 220px; display: flex; align-items: flex-end; gap: 10px; padding: 16px 4px 26px; }
+  .bar-col {
+    flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+    align-items: center; position: relative; cursor: pointer;
+  }
+  .bar-pair { width: 100%; max-width: 44px; height: 100%; display: flex; align-items: flex-end; gap: 4px; justify-content: center; }
+  .bar {
+    flex: 1; min-height: 3px; border-radius: 6px 6px 2px 2px;
+    transition: height 0.35s cubic-bezier(0.22,1,0.36,1), filter 0.2s;
+  }
+  .bar.inc { background: linear-gradient(180deg, #6ee7b7, rgba(110, 231, 183, 0.24)); }
+  .bar.exp { background: linear-gradient(180deg, #8fd3ff, rgba(143, 211, 255, 0.22)); }
+  .bar-col:hover .bar { filter: brightness(1.22); }
+  .bar-lbl { position: absolute; bottom: -22px; font-size: 10.5px; color: var(--dim); white-space: nowrap; }
+  .chart-tip {
+    position: absolute; top: 4px; right: 6px;
+    background: rgba(9, 12, 18, 0.92); border: 1px solid var(--rim-bright);
+    border-radius: 10px; padding: 7px 11px; font-size: 11.5px; color: var(--text);
+    pointer-events: none; opacity: 0; transition: opacity 0.16s ease;
+  }
+  .chart-tip.show { opacity: 1; }
+
+  /* Interactive Donut Chart */
+  .donut-layout { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .donut-box { position: relative; width: 168px; height: 168px; flex-shrink: 0; }
+  .donut-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; pointer-events: none; padding: 14px;
+  }
+  .donut-center small { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+  .donut-center strong { font-size: 14px; font-weight: 600; margin-top: 3px; color: #fff; }
+  .legend-list { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 7px; }
+  .legend-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 8px; border-radius: 8px; font-size: 12px; cursor: pointer;
+    transition: background 0.18s;
+  }
+  .legend-item:hover, .legend-item.hi { background: rgba(255,255,255,0.06); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Wallet Chips */
+  .wallet-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .wallet-chip {
+    padding: 13px 14px; border-radius: 13px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition: all 0.2s ease;
+  }
+  .wallet-chip:hover { border-color: var(--rim-bright); background: rgba(143, 211, 255, 0.07); }
+  .wallet-chip.selected { border-color: var(--sage); background: rgba(110, 231, 183, 0.11); }
+  .wallet-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--dim); margin-bottom: 6px; }
+  .wallet-name { font-size: 13.5px; font-weight: 600; color: #f2f6fb; margin-bottom: 4px; }
+  .wallet-bal { font-size: 14px; font-weight: 600; color: var(--ice); }
+
+  /* Tables & Lists */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .inp, .sel {
+    height: 36px; padding: 0 11px; border-radius: 9px;
+    background: rgba(8, 10, 15, 0.72); border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text); font: 400 12.5px/1 'Inter', sans-serif; outline: none;
+  }
+  .inp:focus, .sel:focus { border-color: var(--ice); box-shadow: 0 0 0 2px rgba(143,211,255,0.14); }
+  .sel option { background: #0e1118; color: #fff; }
+  textarea.inp { height: auto; padding: 9px 11px; line-height: 1.5; width: 100%; resize: vertical; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--dim); padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-weight: 500; white-space: nowrap;
+  }
+  td {
+    padding: 11px 10px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: middle; color: rgba(232, 240, 248, 0.88);
+  }
+  tbody tr { transition: background 0.16s; cursor: pointer; }
+  tbody tr:hover { background: rgba(143, 211, 255, 0.055); }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); color: var(--muted); white-space: nowrap;
+  }
+  .tag.inc { background: rgba(110, 231, 183, 0.14); color: var(--sage); }
+  .tag.exp { background: rgba(251, 113, 133, 0.14); color: #fda4af; }
+  .tag.trf { background: rgba(143, 211, 255, 0.14); color: var(--ice); }
+  .tag.warn { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+
+  .amt { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .amt.inc { color: var(--sage); }
+  .amt.exp { color: #f6b2be; }
+  .amt.trf { color: var(--ice); }
+
+  /* Progress Bars (Budgets) */
+  .prog-track { height: 7px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+  .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ice), var(--sage)); transition: width 0.4s ease; }
+  .prog-fill.warn { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+  .prog-fill.over { background: linear-gradient(90deg, #e11d48, #fb7185); }
+
+  /* API Inspector */
+  .api-row {
+    display: grid; grid-template-columns: 56px 1fr 56px 64px; gap: 8px; align-items: center;
+    padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06); margin-bottom: 6px; font-size: 12px; cursor: pointer;
+  }
+  .api-row:hover { border-color: var(--rim-bright); }
+  .api-json {
+    background: rgba(5, 7, 11, 0.92); border: 1px solid rgba(143,211,255,0.16);
+    border-radius: 10px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px; line-height: 1.55; color: #cfe7ff; max-height: 290px; overflow: auto;
+    white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* Shattered Second View (5-Stage Pipeline) */
+  #pipeline-view {
+    position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pipeline-view.visible { opacity: 1; pointer-events: auto; }
+  .pipeline-col {
+    position: absolute; left: 32.4vw; width: 34.5vw; top: 27vh;
+  }
+  .pipeline-col h2 {
+    font-size: clamp(19px, 1.4vw, 28px); font-weight: 600; letter-spacing: -0.022em;
+    margin-bottom: clamp(14px, 1.25vw, 24px); color: #f6f9fd;
+  }
+  .pipeline-col p {
+    font-size: clamp(12px, 0.78vw, 15px); line-height: 1.72; color: rgba(226, 235, 246, 0.65);
+    margin-bottom: clamp(11px, 1.05vw, 20px);
+  }
+  .pipeline-col strong { color: #fff; font-weight: 600; }
+
+  #back-sliver-btn {
+    position: fixed; left: 21.9vw; top: 23.8vh; transform: translate(-50%, -50%) scale(0.92);
+    z-index: 7; background: transparent; border: none; color: #f4f8fc;
+    font: 500 clamp(12px, 0.7vw, 15px)/1 'Inter', sans-serif;
+    padding: 20px 30px; cursor: pointer; opacity: 0; pointer-events: none;
+    transition: opacity 0.3s ease, color 0.2s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #back-sliver-btn.visible { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  #back-sliver-btn:hover { color: var(--sage); }
+
+  /* Modals & Drawer */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+    padding: 18px; background: rgba(2, 3, 5, 0.74); backdrop-filter: blur(14px);
+    opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+  }
+  .modal-bg.open { opacity: 1; pointer-events: auto; }
+  .modal-card {
+    width: min(500px, 100%); max-height: 90vh; overflow-y: auto;
+    padding: 22px 24px;
+    background: linear-gradient(155deg, rgba(22, 26, 35, 0.96), rgba(10, 13, 19, 0.98));
+    border: 1px solid rgba(143, 211, 255, 0.24); border-radius: 18px;
+    box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255,255,255,0.14);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+
+  /* Toast */
+  #toast-box {
+    position: fixed; right: 18px; bottom: 76px; z-index: 40;
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .toast {
+    padding: 10px 14px; border-radius: 11px; font-size: 12.5px;
+    background: rgba(14, 18, 26, 0.94); border: 1px solid rgba(143,211,255,0.3);
+    color: #eef5fc; box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    animation: slideIn 0.22s ease;
+  }
+  .toast.ok { border-color: rgba(110,231,183,0.5); color: #bffae0; }
+  .toast.err { border-color: rgba(251,113,133,0.55); color: #fecdd3; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Mobile Bottom Bar */
+  .mobile-bar {
+    display: none; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20;
+    background: rgba(14, 17, 24, 0.92); border: 1px solid rgba(143,211,255,0.22);
+    border-radius: 16px; padding: 6px; backdrop-filter: blur(18px);
+    justify-content: space-around;
+  }
+  .m-btn {
+    flex: 1; background: none; border: none; color: var(--muted);
+    font: 500 10.5px/1.2 'Inter', sans-serif; padding: 7px 4px; border-radius: 10px; cursor: pointer;
+  }
+  .m-btn.active { background: rgba(110,231,183,0.16); color: var(--sage); }
+
+  .empty-state { padding: 26px 14px; text-align: center; color: var(--dim); font-size: 12.5px; }
+  .row-actions { display: inline-flex; gap: 6px; }
+  .mini-btn {
+    padding: 4px 8px; font-size: 11px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04);
+    color: var(--text); cursor: pointer;
+  }
+  .mini-btn:hover { border-color: var(--ice); color: #fff; }
+  .mini-btn.ok:hover { border-color: var(--sage); color: var(--sage); }
+  .mini-btn.del:hover { border-color: var(--rose); color: var(--rose); }
+
+  @media (max-width: 1080px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2-1, .grid-2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    #app-shell { padding: 12px 12px 92px; }
+    .nav-center { display: none; }
+    .mobile-bar { display: flex; }
+    .pipeline-col { left: 7vw; width: 86vw; top: 18vh; }
+    #back-sliver-btn { left: 22vw; top: 9vh; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Space-HUD Backdrop -->
+  <div id="hud-backdrop" aria-hidden="true">
+    <canvas id="star-canvas"></canvas>
+    <div class="hud-lanes"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="hud-corner tl" aria-hidden="true"></div>
+  <div class="hud-corner tr" aria-hidden="true"></div>
+  <div class="hud-corner bl" aria-hidden="true"></div>
+  <div class="hud-corner br" aria-hidden="true"></div>
+
+  <!-- Three.js Facet Smoked-Glass Shards Engine -->
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- Main Fintrace Web App -->
+  <div id="app-shell">
+
+    <!-- Top Nav Slab -->
+    <header class="facet-slab nav-slab">
+      <a class="brand-wrap" href="/">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M4 27V11L10.5 6V27H4Z" fill="#edf3f9"/>
+          <path d="M10.5 6H28L24.6 11.6H10.5V6Z" fill="#6ee7b7"/>
+          <path d="M10.5 15.2H22.4L19.6 20H10.5V15.2Z" fill="#8fd3ff"/>
+        </svg>
+        <div>
+          <span class="brand-name">Fintrace</span>
+          <span class="brand-tag">Facet Glass Workspace</span>
+        </div>
+      </a>
+
+      <nav class="nav-center" aria-label="Modul Fintrace">
+        <button class="tab-btn active" data-tab="overview">Overview</button>
+        <button class="tab-btn" data-tab="transactions">Transaksi</button>
+        <button class="tab-btn" data-tab="review">AI Queue <span class="badge-count" id="nav-review-cnt">0</span></button>
+        <button class="tab-btn" data-tab="wallets">Dompet &amp; Rules</button>
+        <button class="tab-btn" data-tab="budgets">Budget &amp; Subs</button>
+        <button class="tab-btn" data-tab="sync">Sync &amp; API</button>
+      </nav>
+
+      <div class="nav-right">
+        <button class="pill-btn" id="btn-privacy-mask" title="Sensor Saldo (H)">👁 Sensor</button>
+        <button class="pill-btn" id="btn-glass-mode" title="Toggle WebGL Facet Shards">✦ Glass 3D</button>
+        <button class="pill-btn" id="btn-shatter-pipe" title="Shatter ke arsitektur 5 tahap">Pipeline →</button>
+        <button class="pill-btn sage" id="btn-sync-now">↻ Sync Gmail</button>
+        <button class="pill-btn primary" id="btn-add-tx">+ Catat</button>
+        <button class="conn-pill" id="btn-open-conn">
+          <span class="dot" id="conn-dot"></span>
+          <span id="conn-label">Preview Visual</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Account & Quick Navigation Ribbon -->
+    <div class="facet-slab sub-bar">
+      <div class="user-meta">
+        <div class="avatar" id="user-avatar">FT</div>
+        <div>
+          <strong id="user-name" style="color:#f4f8fc;">Mode Preview Visual</strong>
+          <span id="user-email" style="margin-left:8px;color:var(--dim);">Pasang Bearer Token Sanctum untuk data Laravel live</span>
+        </div>
+      </div>
+      <div class="sub-links">
+        <a href="/">← Home</a>
+        <span style="color:var(--dim);">·</span>
+        <a href="/about.html">About Us</a>
+        <span style="color:var(--dim);">·</span>
+        <span id="api-base-badge" style="color:var(--ice);font-family:monospace;font-size:11.5px;"></span>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section class="view-panel active" id="tab-overview">
+      <div class="kpi-grid">
+        <div class="facet-slab lift kpi-card">
+          <div class="kpi-label"><span>Saldo Bersih Atomik</span><span id="kpi-wallet-cnt">0 dompet</span></div>
+          <div class="kpi-val" id="kpi-net">Rp 0</div>
+          <div class="kpi-sub">Saldo awal + arus kas approved</div>
+        </div>
+        <div class="facet-slab lift kpi-card">
+          <div class="kpi-label"><span>Total Pemasukan</span><span>Income</span></div>
+          <div class="kpi-val sage" id="kpi-inc">Rp 0</div>
+          <div class="kpi-sub">Transfer internal tidak dihitung ganda</div>
+        </div>
+        <div class="facet-slab lift kpi-card">
+          <div class="kpi-label"><span>Total Pengeluaran</span><span>Expense</span></div>
+          <div class="kpi-val rose" id="kpi-exp">Rp 0</div>
+          <div class="kpi-sub" id="kpi-tx-cnt">0 transaksi tercatat</div>
+        </div>
+        <div class="facet-slab lift kpi-card">
+          <div class="kpi-label"><span>Saving Rate &amp; Queue</span><span id="kpi-queue-badge">0 review</span></div>
+          <div class="kpi-val" id="kpi-rate">0%</div>
+          <div class="kpi-sub" id="kpi-budget-alert">Semua budget dalam batas aman</div>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Tren Arus Kas Interaktif</div>
+              <div class="card-sub">Arahkan kursor ke batang untuk detail Pemasukan vs Pengeluaran</div>
+            </div>
+            <div class="seg-group" id="period-group">
+              <button class="seg-btn active" data-period="all">Semua</button>
+              <button class="seg-btn" data-period="30">30 Hari</button>
+              <button class="seg-btn" data-period="7">7 Hari</button>
+            </div>
+          </div>
+          <div class="chart-wrap" id="cashflow-chart">
+            <div class="chart-tip" id="chart-tip"></div>
+          </div>
+        </div>
+
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Distribusi Pengeluaran</div>
+              <div class="card-sub">Hover irisan atau legenda kategori</div>
+            </div>
+          </div>
+          <div class="donut-layout" id="donut-wrap"></div>
+        </div>
+      </div>
+
+      <div class="grid-2-1">
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Dompet Aktif (Klik untuk Filter Transaksi)</div>
+              <div class="card-sub">Sinkronisasi real-time dengan <code>/api/wallets</code></div>
+            </div>
+            <button class="pill-btn" id="btn-clear-wallet-filter" style="display:none;">Reset Filter</button>
+          </div>
+          <div class="wallet-strip" id="overview-wallets"></div>
+        </div>
+
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Weekly Summary AI</div>
+              <div class="card-sub">Ringkasan mingguan otomatis</div>
+            </div>
+            <button class="pill-btn sage" id="btn-gen-summary">Generate</button>
+          </div>
+          <div id="weekly-summary-box" style="font-size:12.5px;line-height:1.65;color:var(--muted);">
+            Belum ada ringkasan mingguan. Klik <strong>Generate</strong> untuk membuat ringkasan dari transaksi terbarumu.
+          </div>
+        </div>
+      </div>
+
+      <div class="facet-slab card-pad">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Mutasi Terbaru</div>
+            <div class="card-sub" id="recent-sub">Klik baris transaksi untuk melihat detail atau edit</div>
+          </div>
+          <button class="pill-btn" data-jump="transactions">Lihat Semua →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tanggal</th><th>Merchant</th><th>Dompet</th><th>Kategori</th><th>Tipe</th><th style="text-align:right;">Nominal</th></tr>
+            </thead>
+            <tbody id="overview-tx-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TRANSACTIONS ==================== -->
+    <section class="view-panel" id="tab-transactions">
+      <div class="facet-slab card-pad">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Buku Besar Transaksi</div>
+            <div class="card-sub">Terhubung langsung ke <code>GET / POST / PUT / DELETE /api/transactions</code></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn" id="btn-export-csv">↓ Ekspor CSV</button>
+            <button class="pill-btn primary" id="btn-add-tx-2">+ Catat Transaksi</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input class="inp" id="flt-search" placeholder="Cari merchant / deskripsi..." style="flex:1;min-width:190px;" />
+          <select class="sel" id="flt-type">
+            <option value="">Semua Tipe</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+            <option value="transfer">Transfer</option>
+          </select>
+          <select class="sel" id="flt-wallet"><option value="">Semua Dompet</option></select>
+          <button class="pill-btn" id="btn-apply-filter">Terapkan</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th><th>Merchant &amp; Catatan</th><th>Dompet</th><th>Kategori</th>
+                <th>Sumber / AI</th><th>Tipe</th><th style="text-align:right;">Nominal</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tx-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: AI REVIEW QUEUE ==================== -->
+    <section class="view-panel" id="tab-review">
+      <div class="facet-slab card-pad">
+        <div class="card-head">
+          <div>
+            <div class="card-title">AI Review Queue</div>
+            <div class="card-sub">Transaksi hasil parsing Gemini AI dengan confidence di bawah ambang batas menunggu verifikasimu</div>
+          </div>
+          <button class="pill-btn sage" id="btn-refresh-review">↻ Muat Ulang</button>
+        </div>
+        <div id="review-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: WALLETS, WHITELIST & RULES ==================== -->
+    <section class="view-panel" id="tab-wallets">
+      <div class="grid-2">
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Dompet &amp; Rekening</div>
+              <div class="card-sub"><code>/api/wallets</code> (bank, e_wallet, cash)</div>
+            </div>
+            <button class="pill-btn primary" id="btn-add-wallet">+ Tambah Dompet</button>
+          </div>
+          <div id="wallets-crud-list"></div>
+        </div>
+
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Sender Whitelist Gmail</div>
+              <div class="card-sub">Hanya email dari pengirim resmi ini yang diproses pipeline</div>
+            </div>
+            <button class="pill-btn sage" id="btn-add-whitelist">+ Tambah Pengirim</button>
+          </div>
+          <div id="whitelist-crud-list"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="facet-slab card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Kategori</div>
+              <div class="card-sub"><code>/api/categories</code></div>
+            </div>
+            <button class="pill-btn" id="btn-add-cat">+ Kategori</button>
+          </div>
+          <div id="categories-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+
+        <div class="facet-slab card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Merchant Rules</div>
+              <div class="card-sub">Aturan auto-kategorisasi zero-token (<code>/api/merchant-rules</code>)</div>
+            </div>
+            <button class="pill-btn" id="btn-add-rule">+ Rule</button>
+          </div>
+          <div id="rules-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: BUDGETS & SUBSCRIPTIONS ==================== -->
+    <section class="view-panel" id="tab-budgets">
+      <div class="grid-2">
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Anggaran Bulanan (Budgets)</div>
+              <div class="card-sub">Peringatan otomatis saat mencapai ≥80% dan ≥100%</div>
+            </div>
+            <button class="pill-btn primary" id="btn-add-budget">+ Budget</button>
+          </div>
+          <div id="budgets-list"></div>
+        </div>
+
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Langganan Rutin (Subscriptions)</div>
+              <div class="card-sub">Pantau tagihan berkala lewat <code>/api/subscriptions</code></div>
+            </div>
+            <button class="pill-btn sage" id="btn-add-sub">+ Langganan</button>
+          </div>
+          <div id="subs-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SYNC, PRIVACY & LIVE API INSPECTOR ==================== -->
+    <section class="view-panel" id="tab-sync">
+      <div class="grid-2">
+        <div class="facet-slab lift card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Gmail OAuth 2.0 &amp; Kontrol Privasi</div>
+              <div class="card-sub">Akses read-only (<code>gmail.readonly</code>) tanpa kata sandi bank</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button class="pill-btn primary" id="btn-google-oauth">Hubungkan Gmail OAuth</button>
+            <button class="pill-btn sage" id="btn-sync-now-2">↻ Jalankan Sync Sekarang</button>
+            <button class="pill-btn" id="btn-open-conn-2">Atur Token Sanctum</button>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);margin-bottom:14px;">
+            <label for="sync-interval-inp" style="font-size:12px;color:var(--muted);">Interval Sync Otomatis (Jam):</label>
+            <input class="inp" id="sync-interval-inp" type="number" min="1" max="24" value="3" style="width:76px;" />
+            <button class="pill-btn" id="btn-save-interval">Simpan</button>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+            <button class="pill-btn danger" id="btn-revoke-gmail">Cabut Akses Gmail</button>
+            <button class="pill-btn danger" id="btn-delete-all">Hapus Semua Data Akun</button>
+          </div>
+        </div>
+
+        <div class="facet-slab card-pad">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Riwayat Sync Logs</div>
+              <div class="card-sub"><code>GET /api/sync-logs</code></div>
+            </div>
+            <button class="pill-btn" id="btn-refresh-logs">↻ Refresh</button>
+          </div>
+          <div id="sync-logs-list" style="max-height:240px;overflow:auto;"></div>
+        </div>
+      </div>
+
+      <div class="facet-slab card-pad">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Live API Inspector</div>
+            <div class="card-sub">Pantau status HTTP, latensi, dan respons JSON asli dari backend Laravel kamu secara real-time</div>
+          </div>
+          <button class="pill-btn" id="btn-clear-api">Bersihkan Log</button>
+        </div>
+        <div class="grid-2">
+          <div id="api-log-rows" style="max-height:290px;overflow:auto;"></div>
+          <pre class="api-json" id="api-json-viewer">// Klik salah satu baris request di kiri untuk menginspeksi JSON lengkapnya.</pre>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bar" aria-label="Navigasi Mobile">
+    <button class="m-btn active" data-tab="overview">Overview</button>
+    <button class="m-btn" data-tab="transactions">Transaksi</button>
+    <button class="m-btn" data-tab="review">Queue</button>
+    <button class="m-btn" data-tab="wallets">Dompet</button>
+    <button class="m-btn" data-tab="sync">Sync</button>
+  </nav>
+
+  <!-- Shattered Second View: 5-Stage Fintrace Pipeline -->
+  <section id="pipeline-view" aria-hidden="true">
+    <div class="pipeline-col">
+      <h2>Fintrace pipeline, in five stages.</h2>
+      <p><strong>OAuth 2.0 Ingestion</strong> &mdash; Read-only <code>gmail.readonly</code> pulls alerts from whitelisted banks and e-wallets (BCA, Mandiri, SeaBank, GoPay, OVO, ShopeePay) with zero banking passwords.</p>
+      <p><strong>SPF/DKIM &amp; Deduplication</strong> &mdash; Verifies sender authenticity and blocks duplicate email hashes or phishing alerts before they enter your ledger.</p>
+      <p><strong>PII Privacy Masking</strong> &mdash; Masks account numbers and national IDs before text reaches the AI parser, keeping raw financial identifiers private.</p>
+      <p><strong>Hybrid AI Parsing</strong> &mdash; Zero-token Regex handles standard receipts while Gemini AI structures ambiguous formats into JSON and routes low-confidence rows to AI Review Queue.</p>
+      <p><strong>Atomic Ledgers &amp; Alerts</strong> &mdash; Wallets, internal transfers, budgets, subscriptions, and weekly summaries stay synchronized under Sanctum authentication.</p>
+    </div>
+  </section>
+  <button id="back-sliver-btn" type="button">&larr; Back</button>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Connection & Sanctum Token Modal -->
+  <div class="modal-bg" id="modal-conn">
+    <div class="modal-card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div>
+          <div class="card-title">Koneksi Backend Laravel (Sanctum)</div>
+          <div class="card-sub">Tempel Bearer Token tanpa tanda kutip atau awalan "Bearer"</div>
+        </div>
+        <button class="mini-btn" data-close="modal-conn">&times;</button>
+      </div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>API Base URL</label>
+          <input class="inp" id="conn-api-url" placeholder="http://127.0.0.1:8000/api" />
+        </div>
+        <div class="field full">
+          <label>Sanctum Bearer Token</label>
+          <input class="inp" id="conn-token" placeholder="Contoh: 2|q8CU5pb3BKgYISgc..." />
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
+        <button class="pill-btn primary" id="btn-save-conn">Simpan &amp; Hubungkan</button>
+        <button class="pill-btn sage" id="btn-conn-oauth">Login Google OAuth</button>
+        <button class="pill-btn" id="btn-use-preview">Pakai Preview Visual</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction Create/Edit Modal -->
+  <div class="modal-bg" id="modal-tx">
+    <div class="modal-card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div class="card-title" id="tx-modal-title">Catat Transaksi</div>
+        <button class="mini-btn" data-close="modal-tx">&times;</button>
+      </div>
+      <input type="hidden" id="tx-id" />
+      <div class="form-grid">
+        <div class="field">
+          <label>Tipe</label>
+          <select class="sel" id="tx-type">
+            <option value="expense">Expense (Keluar)</option>
+            <option value="income">Income (Masuk)</option>
+            <option value="transfer">Transfer Internal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nominal (Rp)</label>
+          <input class="inp" id="tx-amount" type="number" step="0.01" min="0.01" placeholder="50000" />
+        </div>
+        <div class="field">
+          <label>Dompet</label>
+          <select class="sel" id="tx-wallet"></select>
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <select class="sel" id="tx-category"></select>
+        </div>
+        <div class="field">
+          <label>Merchant</label>
+          <input class="inp" id="tx-merchant" placeholder="Kopi Kenangan / Gaji" />
+        </div>
+        <div class="field">
+          <label>Tanggal</label>
+          <input class="inp" id="tx-date" type="date" />
+        </div>
+        <div class="field full">
+          <label>Deskripsi (Opsional)</label>
+          <textarea class="inp" id="tx-desc" rows="2" placeholder="Catatan tambahan..."></textarea>
+        </div>
+        <div class="field full" style="flex-direction:row;align-items:center;gap:8px;">
+          <input type="checkbox" id="tx-internal" />
+          <label for="tx-internal" style="margin:0;cursor:pointer;">Tandai sebagai transfer internal (tidak dihitung ganda di arus kas)</label>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="pill-btn" data-close="modal-tx">Batal</button>
+        <button class="pill-btn primary" id="btn-save-tx">Simpan Transaksi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Quick CRUD Modal (Wallet / Whitelist / Category / Rule / Budget / Subscription) -->
+  <div class="modal-bg" id="modal-quick">
+    <div class="modal-card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <div class="card-title" id="quick-title">Tambah Data</div>
+        <button class="mini-btn" data-close="modal-quick">&times;</button>
+      </div>
+      <div class="form-grid" id="quick-fields"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="pill-btn" data-close="modal-quick">Batal</button>
+        <button class="pill-btn primary" id="btn-save-quick">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ============================================================================
+// 1. SPACE-HUD STARFIELD
+// ============================================================================
+(function initStars() {
+  const sc = document.getElementById('star-canvas');
+  if (!sc) return;
+  const ctx = sc.getContext('2d');
+  let sw = 0, sh = 0, stars = [];
+  function resize() {
+    sw = window.innerWidth; sh = window.innerHeight;
+    sc.width = Math.max(1, Math.floor(sw * Math.min(devicePixelRatio || 1, 1.5)));
+    sc.height = Math.max(1, Math.floor(sh * Math.min(devicePixelRatio || 1, 1.5)));
+    ctx.setTransform(sc.width / sw, 0, 0, sc.height / sh, 0, 0);
+    const n = Math.min(95, Math.floor((sw * sh) / 16000));
+    stars = Array.from({ length: n }, (_, i) => ({
+      x: Math.random() * sw, y: Math.random() * sh,
+      r: 0.45 + Math.random() * 1.1, a: 0.14 + Math.random() * 0.4,
+      p: Math.random() * Math.PI * 2, sp: 0.35 + Math.random() * 0.85,
+      tint: i % 5 === 0 ? '110,231,183' : (i % 3 === 0 ? '143,211,255' : '225,236,248')
+    }));
+  }
+  resize(); window.addEventListener('resize', resize);
+  let last = 0;
+  function tick(t) {
+    if (t - last > 48) {
+      last = t; ctx.clearRect(0, 0, sw, sh);
+      const sec = t * 0.001;
+      for (const s of stars) {
+        ctx.fillStyle = `rgba(${s.tint},${(s.a * (0.65 + 0.35 * Math.sin(sec * s.sp + s.p))).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+// ============================================================================
+// 2. THREE.JS FACET SMOKED-GLASS SHARDS ENGINE (LIVE BACKGROUND + SHATTER)
+// ============================================================================
+const facetEngine = (() => {
+  const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const glCanvas = document.getElementById('gl-canvas');
+  let renderer, scene, camera, blockGroup, backSliverGroup, backSliverMesh, backSliverMat;
+  const pieces = [];
+  let mode = 'hero'; // hero | shatter | definitions | reassemble
+  let animStart = performance.now();
+  let W = window.innerWidth, H = window.innerHeight, S = 1, blockW = 1280, blockH = 780;
+  let extrudeDepth = 11, bevelSize = 2.4, cornerRadius = 18;
+  let sliverScale = 0, sliverRotX = 0.08, sliverRotY = -0.16, backHovered = false;
+  let pointerActive = false, pointerClientX = W / 2, pointerClientY = H / 2;
+  let pointerNormX = 0.5, pointerNormY = 0.5, lastGeoRebuild = 0;
+  let targetTiltX = 0.012, targetTiltY = -0.018;
+
+  const sharedCursorWorld = new THREE.Vector3();
+  const sharedCursorAlpha = { value: 0 };
+  const sharedGlowRadius = { value: 300 };
+
+  const BASE_PTS = {
+    tAB: { x: 0.220, y: 0.0, px: 13.7, phx: 0.4, py: 0, phy: 0 },
+    tBC: { x: 0.515, y: 0.0, px: 16.3, phx: 1.9, py: 0, phy: 0 },
+    tCE: { x: 0.840, y: 0.0, px: 11.8, phx: 3.1, py: 0, phy: 0 },
+    bAD: { x: 0.340, y: 1.0, px: 14.9, phx: 2.6, py: 0, phy: 0 },
+    bDE: { x: 0.865, y: 1.0, px: 18.2, phx: 4.5, py: 0, phy: 0 },
+    J0:  { x: 0.385, y: 0.720, px: 12.6, phx: 1.2, py: 15.8, phy: 0.8 },
+    J1:  { x: 0.480, y: 0.620, px: 17.4, phx: 3.7, py: 13.4, phy: 2.2 },
+    J2:  { x: 0.716, y: 0.490, px: 10.9, phx: 5.0, py: 19.1, phy: 4.1 }
+  };
+
+  function ensureCCW(pts) {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      a += p.x * q.y - q.x * p.y;
+    }
+    return a < 0 ? pts.slice().reverse() : pts;
+  }
+  function centroidOf(pts) {
+    let x = 0, y = 0;
+    for (const p of pts) { x += p.x; y += p.y; }
+    return { x: x / pts.length, y: y / pts.length };
+  }
+  function insetPolygon(pts, d) {
+    const n = pts.length, out = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n];
+      let e1x = p1.x - p0.x, e1y = p1.y - p0.y; const l1 = Math.hypot(e1x, e1y) || 1; e1x /= l1; e1y /= l1;
+      let e2x = p2.x - p1.x, e2y = p2.y - p1.y; const l2 = Math.hypot(e2x, e2y) || 1; e2x /= l2; e2y /= l2;
+      const q1x = p1.x - e1y * d, q1y = p1.y + e1x * d;
+      const q2x = p1.x - e2y * d, q2y = p1.y + e2x * d;
+      const det = e1x * e2y - e1y * e2x;
+      if (Math.abs(det) < 1e-4) out.push({ x: q2x, y: q2y });
+      else {
+        const t = Math.max(-Math.min(l1, l2) * 0.6, Math.min(Math.min(l1, l2) * 0.6, ((q2x - q1x) * e2y - (q2y - q1y) * e2x) / det));
+        out.push({ x: q1x + e1x * t, y: q1y + e1y * t });
+      }
+    }
+    return out;
+  }
+  function makeRoundedShape(pts, r, ox, oy) {
+    const sh = new THREE.Shape(), n = pts.length;
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n], curr = pts[i], next = pts[(i + 1) % n];
+      const v1x = prev.x - curr.x, v1y = prev.y - curr.y, l1 = Math.hypot(v1x, v1y) || 1;
+      const v2x = next.x - curr.x, v2y = next.y - curr.y, l2 = Math.hypot(v2x, v2y) || 1;
+      const a = Math.min(r, l1 * 0.42, l2 * 0.42);
+      const sx = curr.x + (v1x / l1) * a - ox, sy = curr.y + (v1y / l1) * a - oy;
+      const ex = curr.x + (v2x / l2) * a - ox, ey = curr.y + (v2y / l2) * a - oy;
+      if (i === 0) sh.moveTo(sx, sy); else sh.lineTo(sx, sy);
+      sh.quadraticCurveTo(curr.x - ox, curr.y - oy, ex, ey);
+    }
+    sh.closePath();
+    return sh;
+  }
+
+  function makeGlassMat(iridescence = 0.55, enableGlow = true) {
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#12151b'),
+      roughness: 0.36,
+      metalness: 0.04,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.14,
+      specularIntensity: 0.7,
+      specularColor: new THREE.Color('#d7ecff'),
+      iridescence,
+      iridescenceIOR: 1.32,
+      iridescenceThicknessRange: [250, 650],
+      envMapIntensity: 1.0
+    });
+    if (enableGlow) {
+      mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uCursorWorld = { value: sharedCursorWorld };
+        shader.uniforms.uCursorAlpha = sharedCursorAlpha;
+        shader.uniforms.uGlowRadius = sharedGlowRadius;
+        shader.uniforms.uGlowA = { value: new THREE.Color(0.32, 0.66, 0.88) };
+        shader.uniforms.uGlowB = { value: new THREE.Color(0.36, 0.78, 0.62) };
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vFacetW;')
+          .replace('#include <project_vertex>', '#include <project_vertex>\nvFacetW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform vec3 uCursorWorld;\nuniform float uCursorAlpha;\nuniform float uGlowRadius;\nuniform vec3 uGlowA;\nuniform vec3 uGlowB;\nvarying vec3 vFacetW;')
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fd = length(vFacetW.xy - uCursorWorld.xy) / max(uGlowRadius, 1.0);\nfloat ff = exp(-1.6 * fd * fd) * uCursorAlpha;\nfloat fm = clamp((vFacetW.x - uCursorWorld.x) / max(uGlowRadius * 1.1, 1.0) * 0.5 + 0.5, 0.0, 1.0);\ntotalEmissiveRadiance += mix(uGlowA, uGlowB, fm) * (0.20 * ff);');
+      };
+      mat.customProgramCacheKey = () => 'fintrace-app-glass-v1';
+    }
+    return mat;
+  }
+
+  function init() {
+    if (prefersReduced) return;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch { return; }
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+
+    scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.42;
+    pmrem.dispose();
+
+    const key = new THREE.DirectionalLight(0xd9ecff, 1.35);
+    key.position.set(-700, 820, 920);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x7be8be, 0.34);
+    rim.position.set(760, -560, 500);
+    scene.add(rim);
+
+    camera = new THREE.PerspectiveCamera(30, 1, 10, 6000);
+    blockGroup = new THREE.Group();
+    scene.add(blockGroup);
+
+    for (let i = 0; i < 6; i++) {
+      const pivot = new THREE.Group();
+      const mat = makeGlassMat(0.55, true);
+      const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
+      pivot.add(mesh);
+      blockGroup.add(pivot);
+      pieces.push({
+        id: i, isNav: i === 0, pivot, mesh, mat, cx: 0, cy: 0,
+        vx: 0, vy: 0, vz: 0,
+        axis: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(),
+        ang: 2.2 + Math.random() * 1.4, stagger: i * 0.03
+      });
+    }
+
+    backSliverGroup = new THREE.Group();
+    backSliverGroup.visible = false;
+    backSliverMat = makeGlassMat(0.35, false);
+    backSliverMesh = new THREE.Mesh(new THREE.BufferGeometry(), backSliverMat);
+    backSliverGroup.add(backSliverMesh);
+    scene.add(backSliverGroup);
+
+    const backBtn = document.getElementById('back-sliver-btn');
+    backBtn.addEventListener('mouseenter', () => { backHovered = true; });
+    backBtn.addEventListener('mouseleave', () => { backHovered = false; });
+
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', (e) => {
+      pointerActive = true; pointerClientX = e.clientX; pointerClientY = e.clientY;
+      const nx = (e.clientX / W) * 2 - 1, ny = -(e.clientY / H) * 2 + 1;
+      targetTiltY = nx * THREE.MathUtils.degToRad(4.5) - THREE.MathUtils.degToRad(0.8);
+      targetTiltX = -ny * THREE.MathUtils.degToRad(3.5) + THREE.MathUtils.degToRad(0.6);
+      pointerNormX = e.clientX / W; pointerNormY = e.clientY / H;
+    });
+    document.addEventListener('pointerleave', () => { pointerActive = false; });
+
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
+    const qTmp = new THREE.Quaternion();
+    let prev = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (document.body.classList.contains('calm-mode') && mode === 'hero') return;
+      const dt = Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      const tSec = now * 0.001;
+
+      if (mode === 'hero' && now - lastGeoRebuild >= 26) {
+        lastGeoRebuild = now;
+        rebuildShards(tSec);
+      }
+
+      const tf = 1 - Math.exp(-dt / 0.32);
+      blockGroup.rotation.x += (targetTiltX - blockGroup.rotation.x) * tf;
+      blockGroup.rotation.y += (targetTiltY - blockGroup.rotation.y) * tf;
+
+      sharedCursorAlpha.value += ((pointerActive && mode === 'hero' ? 1 : 0) - sharedCursorAlpha.value) * (1 - Math.exp(-dt * 8));
+      if (pointerActive) {
+        ndc.set((pointerClientX / W) * 2 - 1, -(pointerClientY / H) * 2 + 1);
+        ray.setFromCamera(ndc, camera);
+        if (ray.ray.intersectPlane(plane, hit)) sharedCursorWorld.lerp(hit, 0.3);
+      }
+
+      const elapsed = (now - animStart) / 1000;
+      let done = true;
+      for (const p of pieces) {
+        let fly = 0;
+        if (mode === 'shatter') {
+          const lt = Math.max(0, Math.min(1, (elapsed - p.stagger) / 0.72));
+          fly = lt * lt * lt;
+          if (lt < 1) done = false;
+        } else if (mode === 'definitions') {
+          fly = 1;
+        } else if (mode === 'reassemble') {
+          const lt = Math.max(0, Math.min(1, (elapsed - p.stagger) / 0.72));
+          const c1 = 1.15, c3 = c1 + 1;
+          fly = 1 - (1 + c3 * Math.pow(lt - 1, 3) + c1 * Math.pow(lt - 1, 2));
+          if (lt < 1) done = false;
+        }
+        p.pivot.position.set(p.cx + p.vx * fly, p.cy + p.vy * fly - 140 * fly * fly * Math.max(S, 0.55), -35 + p.vz * fly);
+        p.pivot.rotation.set(0, 0, 0);
+        if (Math.abs(fly) > 0.001) {
+          qTmp.setFromAxisAngle(p.axis, p.ang * fly);
+          p.pivot.quaternion.multiply(qTmp);
+        }
+        p.pivot.visible = mode !== 'definitions';
+      }
+      if (mode === 'shatter' && done) mode = 'definitions';
+      if (mode === 'reassemble' && done) { mode = 'hero'; backSliverGroup.visible = false; }
+
+      const targetSliver = (mode === 'definitions' || (mode === 'shatter' && elapsed > 0.3)) ? 1 : 0;
+      sliverScale += (targetSliver - sliverScale) * (1 - Math.exp(-dt * 8));
+      if (sliverScale > 0.01) {
+        backSliverGroup.visible = true;
+        backSliverGroup.scale.setScalar(sliverScale);
+        const wx = Math.sin(tSec * 1.1) * 0.03, wy = Math.cos(tSec * 0.9) * 0.04;
+        const hx = backHovered ? THREE.MathUtils.clamp(-0.14 * ((pointerClientY - H * 0.24) / 140), -0.14, 0.14) : 0;
+        const hy = backHovered ? THREE.MathUtils.clamp(0.14 * ((pointerClientX - W * 0.22) / 180), -0.14, 0.14) : 0;
+        sliverRotX += ((0.08 + wx + hx) - sliverRotX) * 0.14;
+        sliverRotY += ((-0.16 + wy + hy) - sliverRotY) * 0.14;
+        backSliverGroup.rotation.set(sliverRotX, sliverRotY, 0);
+        backSliverMat.envMapIntensity = backHovered ? 1.85 : 1.0;
+      } else if (mode === 'hero') backSliverGroup.visible = false;
+
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  function samplePt(key, tSec, lockX, lockY) {
+    const bp = BASE_PTS[key];
+    let x = bp.x + (lockX ? 0 : Math.sin((tSec / bp.px) * Math.PI * 2 + bp.phx) * 0.03);
+    let y = bp.y + (lockY ? 0 : Math.sin((tSec / bp.py) * Math.PI * 2 + bp.phy) * 0.05);
+    if (pointerActive) {
+      const dx = x - pointerNormX, dy = y - pointerNormY, d = Math.hypot(dx, dy);
+      if (d < 0.6 && d > 0.001) {
+        const push = (1 - d / 0.6) * (1 - d / 0.6) * 0.045;
+        if (!lockX) x += (dx / d) * push;
+        if (!lockY) y += (dy / d) * push;
+      }
+    }
+    return { x: lockX ? bp.x : Math.max(0.12, Math.min(0.9, x)), y: lockY ? bp.y : Math.max(0.18, Math.min(0.84, y)) };
+  }
+
+  function setPieceGeo(p, worldPts) {
+    const ccw = ensureCCW(worldPts);
+    const ins = insetPolygon(ccw, 7 + bevelSize);
+    const c = centroidOf(ins);
+    p.cx = c.x; p.cy = c.y;
+    const sh = makeRoundedShape(ins, Math.max(4, cornerRadius - bevelSize * 0.5), c.x, c.y);
+    const geo = new THREE.ExtrudeGeometry(sh, { depth: extrudeDepth, bevelEnabled: true, bevelThickness: bevelSize, bevelSize, bevelSegments: 3, curveSegments: 6 });
+    geo.translate(0, 0, -extrudeDepth / 2);
+    p.mesh.geometry.dispose();
+    p.mesh.geometry = geo;
+  }
+
+  function rebuildShards(tSec) {
+    const navH = blockH * 0.105, top = blockH / 2, pTop = top - navH - 14, pH = blockH - navH - 14;
+    const n2w = (pt) => ({ x: -blockW / 2 + pt.x * blockW, y: pTop - pt.y * pH });
+    const TL = { x: 0, y: 0 }, TR = { x: 1, y: 0 }, BR = { x: 1, y: 1 }, BL = { x: 0, y: 1 };
+    const tAB = samplePt('tAB', tSec, false, true), tBC = samplePt('tBC', tSec, false, true), tCE = samplePt('tCE', tSec, false, true);
+    const bAD = samplePt('bAD', tSec, false, true), bDE = samplePt('bDE', tSec, false, true);
+    const J0 = samplePt('J0', tSec, false, false), J1 = samplePt('J1', tSec, false, false), J2 = samplePt('J2', tSec, false, false);
+    const cells = [
+      [TL, tAB, J0, bAD, BL], [tAB, tBC, J1, J0], [tBC, tCE, J2, J1], [J0, J1, J2, bDE, bAD], [tCE, TR, BR, bDE, J2]
+    ];
+    for (let i = 0; i < 5; i++) setPieceGeo(pieces[i + 1], cells[i].map(n2w));
+  }
+
+  function resize() {
+    if (!renderer) return;
+    W = window.innerWidth; H = window.innerHeight;
+    blockW = W * 0.94; blockH = H * 0.92;
+    S = blockW / 1730;
+    const gs = Math.max(S, 0.45);
+    extrudeDepth = 12 * gs; bevelSize = 2.4 * gs; cornerRadius = 18 * gs;
+    sharedGlowRadius.value = 300 * Math.max(S, 0.65);
+
+    renderer.setSize(W, H);
+    camera.aspect = W / H;
+    const zCam = (H / 2) / Math.tan((30 * Math.PI) / 360);
+    camera.position.set(0, 0, zCam);
+    camera.near = Math.max(10, zCam - 2500);
+    camera.far = zCam + 3500;
+    camera.updateProjectionMatrix();
+
+    const navH = blockH * 0.105, top = blockH / 2;
+    setPieceGeo(pieces[0], [{ x: -blockW / 2, y: top }, { x: blockW / 2, y: top }, { x: blockW / 2, y: top - navH }, { x: -blockW / 2, y: top - navH }]);
+    rebuildShards(performance.now() * 0.001);
+
+    // Back sliver
+    const k = W / 1918;
+    const pts = ensureCCW([[0.147, 0.243], [0.252, 0.169], [0.287, 0.277], [0.151, 0.258]].map(([fx, fy]) => ({ x: (fx - 0.5) * W, y: (0.5 - fy) * H })));
+    const c = centroidOf(pts);
+    backSliverGroup.position.set(c.x, c.y, 12);
+    const sh = makeRoundedShape(pts, Math.max(4, 10 * k), c.x, c.y);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: Math.max(5, 11 * k), bevelEnabled: true, bevelThickness: Math.max(1.2, 2.2 * k), bevelSize: Math.max(1.2, 2.2 * k), bevelSegments: 3, curveSegments: 8 });
+    g.translate(0, 0, -Math.max(5, 11 * k) / 2);
+    backSliverMesh.geometry.dispose();
+    backSliverMesh.geometry = g;
+
+    for (const p of pieces) {
+      p.vx = (p.cx / Math.max(blockW * 0.4, 1) + (Math.random() - 0.5) * 0.4) * 340 * Math.max(S, 0.55);
+      p.vy = (p.cy / Math.max(blockH * 0.4, 1) - 0.2) * 260 * Math.max(S, 0.55);
+      p.vz = (420 + Math.random() * 380) * Math.max(S, 0.55);
+    }
+  }
+
+  function shatter() {
+    document.body.classList.add('shattered');
+    mode = 'shatter';
+    animStart = performance.now();
+    const pv = document.getElementById('pipeline-view');
+    const bb = document.getElementById('back-sliver-btn');
+    pv.setAttribute('aria-hidden', 'false');
+    setTimeout(() => pv.classList.add('visible'), 260);
+    setTimeout(() => bb.classList.add('visible'), 300);
+  }
+
+  function reassemble() {
+    const pv = document.getElementById('pipeline-view');
+    const bb = document.getElementById('back-sliver-btn');
+    pv.classList.remove('visible');
+    pv.setAttribute('aria-hidden', 'true');
+    bb.classList.remove('visible');
+    mode = 'reassemble';
+    animStart = performance.now();
+    setTimeout(() => document.body.classList.remove('shattered'), 280);
+  }
+
+  return { init, shatter, reassemble };
+})();
+
+// ============================================================================
+// 3. FINTRACE LIVE LARAVEL API CLIENT & APPLICATION STATE
+// ============================================================================
+const STORAGE_TOKEN = 'fintrace_sanctum_token';
+const STORAGE_API = 'fintrace_api_base';
+const DONUT_COLORS = ['#6ee7b7', '#8fd3ff', '#a78bfa', '#fbbf24', '#fb7185', '#38bdf8', '#94a3b8'];
+
+const state = {
+  apiBase: localStorage.getItem(STORAGE_API) || `${window.location.origin}/api`,
+  token: localStorage.getItem(STORAGE_TOKEN) || '',
+  mode: 'preview', // 'live' | 'preview'
+  hideBalance: false,
+  period: 'all',
+  selectedWalletId: null,
+  user: null,
+  wallets: [],
+  transactions: [],
+  categories: [],
+  reviewQueue: [],
+  whitelists: [],
+  merchantRules: [],
+  budgets: [],
+  subscriptions: [],
+  syncLogs: [],
+  weeklySummary: null,
+  apiLogs: []
+};
+
+const SEED_PREVIEW = {
+  user: { name: 'Preview Visual Fintrace', email: 'Klik "Preview Visual" di kanan atas untuk sambung Laravel Live' },
+  wallets: [
+    { id: 1, name: 'BCA Utama', provider: 'BCA', type: 'bank', initial_balance: 5000000, is_active: true, transactions_count: 4 },
+    { id: 2, name: 'Mandiri Livin', provider: 'Mandiri', type: 'bank', initial_balance: 3000000, is_active: true, transactions_count: 2 },
+    { id: 3, name: 'GoPay', provider: 'GoPay', type: 'e_wallet', initial_balance: 500000, is_active: true, transactions_count: 2 },
+    { id: 4, name: 'SeaBank', provider: 'SeaBank', type: 'bank', initial_balance: 1500000, is_active: true, transactions_count: 1 }
+  ],
+  categories: [
+    { id: 1, name: 'Gaji & Pemasukan', type: 'income' },
+    { id: 2, name: 'Makan & Kopi', type: 'expense' },
+    { id: 3, name: 'Transportasi', type: 'expense' },
+    { id: 4, name: 'Tagihan & Cloud', type: 'expense' },
+    { id: 5, name: 'Transfer Internal', type: 'transfer' }
+  ],
+  transactions: [
+    { id: 101, wallet_id: 2, category_id: 1, type: 'income', amount: 8500000, merchant_name: 'Payroll PT Nusantara', description: 'Gaji bulanan (PII rekening disensor)', transaction_date: '2026-12-24', source: 'gmail', parser_method: 'regex', ai_confidence: 99, is_internal_transfer: false },
+    { id: 102, wallet_id: 1, category_id: 2, type: 'expense', amount: 54000, merchant_name: 'Kopi Kenangan QRIS', description: 'QRIS BCA otomatis', transaction_date: '2026-12-25', source: 'gmail', parser_method: 'regex', ai_confidence: 98, is_internal_transfer: false },
+    { id: 103, wallet_id: 3, category_id: 3, type: 'expense', amount: 38000, merchant_name: 'GoRide Kampus UMS', description: 'Struk Gojek', transaction_date: '2026-12-23', source: 'gmail', parser_method: 'gemini', ai_confidence: 92, is_internal_transfer: false },
+    { id: 104, wallet_id: 1, category_id: 4, type: 'expense', amount: 185000, merchant_name: 'PLN & Fiber Internet', description: 'Autodebit bulanan', transaction_date: '2026-12-21', source: 'gmail', parser_method: 'regex', ai_confidence: 96, is_internal_transfer: false },
+    { id: 105, wallet_id: 1, category_id: 5, type: 'transfer', amount: 500000, merchant_name: 'Top Up GoPay', description: 'Transfer internal (tidak dihitung ganda)', transaction_date: '2026-12-20', source: 'gmail', parser_method: 'regex', ai_confidence: 95, is_internal_transfer: true },
+    { id: 106, wallet_id: 4, category_id: 2, type: 'expense', amount: 120000, merchant_name: 'Waroeng Steak Solo', description: 'Makan malam tim', transaction_date: '2026-12-19', source: 'manual', parser_method: 'manual', ai_confidence: 100, is_internal_transfer: false }
+  ],
+  reviewQueue: [
+    { id: 201, wallet_id: 3, type: 'expense', amount: 79000, merchant_name: 'TOKO*DIGI-882', description: 'Merchant ambigu dari email e-wallet', transaction_date: '2026-12-25', parser_method: 'gemini', ai_confidence: 68 }
+  ],
+  whitelists: [
+    { id: 1, wallet_id: 1, sender_name: 'BCA', sender_email_or_domain: 'bca@bca.co.id', is_active: true },
+    { id: 2, wallet_id: 2, sender_name: 'Mandiri', sender_email_or_domain: 'noreply@bankmandiri.co.id', is_active: true },
+    { id: 3, wallet_id: 3, sender_name: 'GoPay', sender_email_or_domain: 'no-reply@gojek.com', is_active: true }
+  ],
+  merchantRules: [
+    { id: 1, keyword: 'KOPI KENANGAN', category_id: 2, match_type: 'contains' },
+    { id: 2, keyword: 'GORIDE', category_id: 3, match_type: 'contains' }
+  ],
+  budgets: [
+    { id: 1, category_id: 2, name: 'Makan & Kopi', limit_amount: 400000, spent_amount: 174000, period: 'monthly' },
+    { id: 2, category_id: 4, name: 'Tagihan & Cloud', limit_amount: 200000, spent_amount: 185000, period: 'monthly' }
+  ],
+  subscriptions: [
+    { id: 1, name: 'Spotify Student', amount: 27500, billing_cycle: 'monthly', next_billing_date: '2027-01-05', is_active: true },
+    { id: 2, name: 'Cloud Hosting', amount: 85000, billing_cycle: 'monthly', next_billing_date: '2027-01-12', is_active: true }
+  ],
+  syncLogs: [
+    { id: 1, status: 'completed', emails_fetched: 12, transactions_created: 4, created_at: '2026-12-25 18:10:00' }
+  ],
+  weeklySummary: {
+    summary_text: 'Preview Mode: Total pemasukan minggu ini Rp 8.500.000 dengan pengeluaran Rp 397.000 (saving rate 95%). Anggaran Tagihan & Cloud sudah 92%—perlu dipantau.'
+  }
+};
+
+// Helpers
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const fmtRp = (n) => {
+  if (state.hideBalance) return 'Rp ••••••';
+  const num = Number(n || 0);
+  return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+};
+const toast = (msg, type = 'info') => {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  $('toast-box').appendChild(el);
+  setTimeout(() => el.remove(), 3400);
+};
+const unpackList = (res) => {
+  if (Array.isArray(res)) return res;
+  if (res && Array.isArray(res.data)) return res.data;
+  if (res && res.data && Array.isArray(res.data.data)) return res.data.data;
+  return [];
+};
+const cleanToken = (raw) => String(raw || '').trim().replace(/^["']|["']$/g, '').replace(/^Bearer\s+/i, '').trim();
+
+// Live API Request Wrapper + Inspector Logger
+async function apiFetch(path, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const base = state.apiBase.replace(/\/+$/, '');
+  const url = `${base}${path.startsWith('/') ? path : '/' + path}`;
+  const t0 = performance.now();
+  const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) };
+  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+
+  let status = 0, data = null;
+  try {
+    const res = await fetch(url, { method, headers, body: options.body ? JSON.stringify(options.body) : undefined });
+    status = res.status;
+    const text = await res.text();
+    try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+    logApi({ method, path, status, ms: Math.round(performance.now() - t0), data });
+    if (!res.ok) {
+      const errMsg = data?.message || `HTTP ${status}`;
+      throw new Error(errMsg);
+    }
+    return data;
+  } catch (err) {
+    if (status === 0) logApi({ method, path, status: 'NET', ms: Math.round(performance.now() - t0), data: { error: err.message } });
+    throw err;
+  }
+}
+
+function logApi(entry) {
+  state.apiLogs.unshift({ ...entry, time: new Date().toLocaleTimeString('id-ID', { hour12: false }) });
+  if (state.apiLogs.length > 40) state.apiLogs.pop();
+  renderApiInspector();
+}
+
+// ============================================================================
+// 4. LOAD ALL DATA (LIVE LARAVEL OR PREVIEW)
+// ============================================================================
+async function loadWorkspace() {
+  $('api-base-badge').textContent = state.apiBase;
+  if (!state.token) {
+    loadPreviewData();
+    return;
+  }
+  setConnUI('loading', 'Menghubungkan...');
+  try {
+    const me = await apiFetch('/auth/me');
+    state.user = me?.user || me?.data || me;
+    state.mode = 'live';
+    setConnUI('live', 'Laravel Live');
+
+    const safe = async (p) => { try { return await apiFetch(p); } catch { return null; } };
+    const [w, tx, cat, rq, wl, mr, bg, sb, sl, ws] = await Promise.all([
+      safe('/wallets'),
+      safe('/transactions?per_page=100'),
+      safe('/categories'),
+      safe('/review-queue'),
+      safe('/sender-whitelists'),
+      safe('/merchant-rules'),
+      safe('/budgets'),
+      safe('/subscriptions'),
+      safe('/sync-logs'),
+      safe('/weekly-summaries/latest')
+    ]);
+
+    state.wallets = unpackList(w);
+    state.transactions = unpackList(tx);
+    state.categories = unpackList(cat);
+    state.reviewQueue = unpackList(rq);
+    state.whitelists = unpackList(wl);
+    state.merchantRules = unpackList(mr);
+    state.budgets = unpackList(bg);
+    state.subscriptions = unpackList(sb);
+    state.syncLogs = unpackList(sl);
+    state.weeklySummary = ws?.data || ws || null;
+
+    if (state.user?.sync_interval_hours) $('sync-interval-inp').value = state.user.sync_interval_hours;
+    renderAll();
+    toast(`Terhubung sebagai ${state.user?.email || state.user?.name || 'User Laravel'}`, 'ok');
+  } catch (err) {
+    setConnUI('err', 'Auth Error');
+    toast(`Gagal konek Laravel: ${err.message}. Cek tab Sync & API.`, 'err');
+    loadPreviewData(true);
+  }
+}
+
+function loadPreviewData(keepConnState = false) {
+  state.mode = 'preview';
+  Object.assign(state, structuredClone(SEED_PREVIEW));
+  if (!keepConnState) setConnUI('preview', 'Preview Visual');
+  renderAll();
+}
+
+function setConnUI(kind, label) {
+  const dot = $('conn-dot');
+  dot.className = 'dot' + (kind === 'live' ? ' live' : (kind === 'err' ? ' err' : ''));
+  $('conn-label').textContent = label;
+}
+
+// ============================================================================
+// 5. COMPUTATIONS & RENDERERS
+// ============================================================================
+function walletMap() { return Object.fromEntries(state.wallets.map(w => [String(w.id), w])); }
+function catMap() { return Object.fromEntries(state.categories.map(c => [String(c.id), c])); }
+
+function computeWalletBalances() {
+  const bal = {};
+  for (const w of state.wallets) bal[w.id] = Number(w.current_balance ?? w.balance ?? w.initial_balance ?? 0);
+  // If backend doesn't return precomputed current_balance, derive from initial_balance + approved tx
+  const hasServerBal = state.wallets.some(w => w.current_balance !== undefined);
+  if (!hasServerBal) {
+    for (const tx of state.transactions) {
+      if (bal[tx.wallet_id] === undefined) continue;
+      const amt = Number(tx.amount || 0);
+      if (tx.type === 'income') bal[tx.wallet_id] += amt;
+      else if (tx.type === 'expense') bal[tx.wallet_id] -= amt;
+    }
+  }
+  return bal;
+}
+
+function filterByPeriod(list) {
+  if (state.period === 'all') return list;
+  const days = Number(state.period);
+  const cutoff = Date.now() - days * 86400000;
+  return list.filter(t => new Date(t.transaction_date).getTime() >= cutoff);
+}
+
+function renderAll() {
+  renderUserHeader();
+  renderKPIs();
+  renderCashflowChart();
+  renderDonutChart();
+  renderOverviewWallets();
+  renderWeeklySummary();
+  renderOverviewTransactions();
+  renderTransactionsTable();
+  renderReviewQueue();
+  renderWalletsAndWhitelists();
+  renderCategoriesAndRules();
+  renderBudgetsAndSubs();
+  renderSyncLogs();
+  renderApiInspector();
+  populateSelects();
+}
+
+function renderUserHeader() {
+  const u = state.user || {};
+  $('user-name').textContent = u.name || 'Fintrace User';
+  $('user-email').textContent = u.email || '';
+  const av = $('user-avatar');
+  if (u.avatar) av.innerHTML = `<img src="${esc(u.avatar)}" alt="" />`;
+  else av.textContent = (u.name || 'FT').slice(0, 2).toUpperCase();
+  $('nav-review-cnt').textContent = state.reviewQueue.length;
+}
+
+function renderKPIs() {
+  const bals = computeWalletBalances();
+  const net = Object.values(bals).reduce((a, b) => a + b, 0);
+  const activeTx = state.transactions.filter(t => !t.is_internal_transfer && t.type !== 'transfer');
+  const inc = activeTx.filter(t => t.type === 'income').reduce((a, t) => a + Number(t.amount || 0), 0);
+  const exp = activeTx.filter(t => t.type === 'expense').reduce((a, t) => a + Number(t.amount || 0), 0);
+  const rate = inc > 0 ? Math.max(0, Math.round(((inc - exp) / inc) * 100)) : 0;
+
+  $('kpi-wallet-cnt').textContent = `${state.wallets.length} dompet`;
+  $('kpi-net').textContent = fmtRp(net);
+  $('kpi-inc').textContent = fmtRp(inc);
+  $('kpi-exp').textContent = fmtRp(exp);
+  $('kpi-tx-cnt').textContent = `${state.transactions.length} transaksi tercatat`;
+  $('kpi-rate').textContent = `${rate}%`;
+  $('kpi-queue-badge').textContent = `${state.reviewQueue.length} review`;
+
+  const alerts = state.budgets.filter(b => {
+    const lim = Number(b.limit_amount ?? b.amount ?? 0);
+    const sp = Number(b.spent_amount ?? b.spent ?? 0);
+    return lim > 0 && (sp / lim) >= 0.8;
+  });
+  $('kpi-budget-alert').textContent = alerts.length
+    ? `${alerts.length} budget mendekati / melewati batas`
+    : 'Semua budget dalam batas aman';
+}
+
+function renderCashflowChart() {
+  const box = $('cashflow-chart');
+  const tip = $('chart-tip');
+  box.querySelectorAll('.bar-col, .empty-state').forEach(el => el.remove());
+
+  const list = filterByPeriod(state.transactions).filter(t => !t.is_internal_transfer && t.type !== 'transfer');
+  if (!list.length) {
+    const em = document.createElement('div');
+    em.className = 'empty-state'; em.style.width = '100%';
+    em.textContent = 'Belum ada transaksi di periode ini. Tambahkan transaksi atau jalankan Sync Gmail.';
+    box.appendChild(em);
+    return;
+  }
+
+  const byDate = {};
+  for (const t of list) {
+    const d = String(t.transaction_date || '').slice(0, 10) || 'Lainnya';
+    if (!byDate[d]) byDate[d] = { inc: 0, exp: 0 };
+    if (t.type === 'income') byDate[d].inc += Number(t.amount || 0);
+    else byDate[d].exp += Number(t.amount || 0);
+  }
+  const keys = Object.keys(byDate).sort().slice(-10);
+  const maxVal = Math.max(1, ...keys.flatMap(k => [byDate[k].inc, byDate[k].exp]));
+
+  for (const k of keys) {
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    const hInc = Math.max(3, Math.round((byDate[k].inc / maxVal) * 100));
+    const hExp = Math.max(3, Math.round((byDate[k].exp / maxVal) * 100));
+    col.innerHTML = `
+      <div class="bar-pair">
+        <div class="bar inc" style="height:${hInc}%"></div>
+        <div class="bar exp" style="height:${hExp}%"></div>
+      </div>
+      <span class="bar-lbl">${esc(k.slice(5))}</span>`;
+    col.addEventListener('mouseenter', () => {
+      tip.innerHTML = `<strong>${esc(k)}</strong><br><span style="color:var(--sage)">+ ${fmtRp(byDate[k].inc)}</span> · <span style="color:var(--ice)">- ${fmtRp(byDate[k].exp)}</span>`;
+      tip.classList.add('show');
+    });
+    col.addEventListener('mouseleave', () => tip.classList.remove('show'));
+    box.appendChild(col);
+  }
+}
+
+function renderDonutChart() {
+  const wrap = $('donut-wrap');
+  const cm = catMap();
+  const expenses = filterByPeriod(state.transactions).filter(t => t.type === 'expense' && !t.is_internal_transfer);
+  const totals = {};
+  for (const t of expenses) {
+    const cname = t.category?.name || cm[String(t.category_id)]?.name || 'Tanpa Kategori';
+    totals[cname] = (totals[cname] || 0) + Number(t.amount || 0);
+  }
+  const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  const sum = entries.reduce((a, e) => a + e[1], 0);
+  if (!entries.length || sum <= 0) {
+    wrap.innerHTML = '<div class="empty-state" style="width:100%;">Belum ada pengeluaran untuk divisualisasikan.</div>';
+    return;
+  }
+
+  const R = 64, C = 2 * Math.PI * R;
+  let offset = 0;
+  const circles = entries.map(([name, val], i) => {
+    const len = (val / sum) * C;
+    const col = DONUT_COLORS[i % DONUT_COLORS.length];
+    const seg = `<circle data-idx="${i}" cx="84" cy="84" r="${R}" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 84 84)" style="cursor:pointer;transition:opacity 0.2s, stroke-width 0.2s;" />`;
+    offset += len;
+    return seg;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div class="donut-box">
+      <svg viewBox="0 0 168 168" width="168" height="168">${circles}</svg>
+      <div class="donut-center">
+        <small id="donut-lbl">Total Keluar</small>
+        <strong id="donut-val">${fmtRp(sum)}</strong>
+      </div>
+    </div>
+    <div class="legend-list">
+      ${entries.map(([name, val], i) => `
+        <div class="legend-item" data-idx="${i}">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="legend-dot" style="background:${DONUT_COLORS[i % DONUT_COLORS.length]}"></span>
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(name)}</span>
+          </div>
+          <span style="color:var(--muted);font-variant-numeric:tabular-nums;">${Math.round((val / sum) * 100)}%</span>
+        </div>`).join('')}
+    </div>`;
+
+  const highlight = (idx) => {
+    wrap.querySelectorAll('circle').forEach(c => {
+      const m = Number(c.dataset.idx) === idx;
+      c.style.opacity = idx === null ? '1' : (m ? '1' : '0.3');
+      c.style.strokeWidth = m ? '22' : '18';
+    });
+    wrap.querySelectorAll('.legend-item').forEach(l => l.classList.toggle('hi', Number(l.dataset.idx) === idx));
+    if (idx === null) {
+      $('donut-lbl').textContent = 'Total Keluar';
+      $('donut-val').textContent = fmtRp(sum);
+    } else {
+      $('donut-lbl').textContent = entries[idx][0];
+      $('donut-val').textContent = fmtRp(entries[idx][1]);
+    }
+  };
+  wrap.querySelectorAll('[data-idx]').forEach(el => {
+    el.addEventListener('mouseenter', () => highlight(Number(el.dataset.idx)));
+    el.addEventListener('mouseleave', () => highlight(null));
+  });
+}
+
+function renderOverviewWallets() {
+  const box = $('overview-wallets');
+  const bals = computeWalletBalances();
+  $('btn-clear-wallet-filter').style.display = state.selectedWalletId ? 'inline-flex' : 'none';
+  if (!state.wallets.length) {
+    box.innerHTML = '<div class="empty-state">Belum ada dompet. Buka tab <strong>Dompet &amp; Rules</strong> untuk menambahkan minimal 1 dompet.</div>';
+    return;
+  }
+  box.innerHTML = state.wallets.map(w => `
+    <div class="wallet-chip ${String(state.selectedWalletId) === String(w.id) ? 'selected' : ''}" data-wid="${w.id}">
+      <div class="wallet-top"><span>${esc(w.provider || w.type)}</span><span>${esc(w.type)}</span></div>
+      <div class="wallet-name">${esc(w.name)}</div>
+      <div class="wallet-bal">${fmtRp(bals[w.id] ?? w.initial_balance)}</div>
+    </div>`).join('');
+  box.querySelectorAll('.wallet-chip').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.dataset.wid;
+      state.selectedWalletId = String(state.selectedWalletId) === String(id) ? null : id;
+      renderOverviewWallets();
+      renderOverviewTransactions();
+    });
+  });
+}
+
+function renderWeeklySummary() {
+  const box = $('weekly-summary-box');
+  const ws = state.weeklySummary;
+  if (!ws || (!ws.summary_text && !ws.summary && !ws.insights)) {
+    box.innerHTML = 'Belum ada ringkasan mingguan. Klik <strong>Generate</strong> untuk membuat analisis arus kas mingguan.';
+    return;
+  }
+  const text = ws.summary_text || ws.summary || ws.insights || JSON.stringify(ws);
+  box.innerHTML = `<p style="color:#dbe7f4;">${esc(text)}</p>`;
+}
+
+function renderOverviewTransactions() {
+  const wm = walletMap(), cm = catMap();
+  let rows = state.transactions;
+  if (state.selectedWalletId) {
+    rows = rows.filter(t => String(t.wallet_id) === String(state.selectedWalletId));
+    $('recent-sub').textContent = `Difilter untuk dompet: ${wm[String(state.selectedWalletId)]?.name || state.selectedWalletId}`;
+  } else {
+    $('recent-sub').textContent = 'Klik baris transaksi untuk mengedit atau melihat detail';
+  }
+  const body = $('overview-tx-body');
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada mutasi. Klik <strong>+ Catat</strong> atau <strong>Sync Gmail</strong>.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.slice(0, 8).map(t => {
+    const cls = t.type === 'income' ? 'inc' : (t.type === 'transfer' ? 'trf' : 'exp');
+    const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '⇄');
+    return `<tr data-edit-tx="${t.id}">
+      <td>${esc(String(t.transaction_date || '').slice(0, 10))}</td>
+      <td><strong>${esc(t.merchant_name)}</strong></td>
+      <td>${esc(t.wallet?.name || wm[String(t.wallet_id)]?.name || '-')}</td>
+      <td>${esc(t.category?.name || cm[String(t.category_id)]?.name || 'Tanpa Kategori')}</td>
+      <td><span class="tag ${cls}">${esc(t.type)}</span></td>
+      <td style="text-align:right;" class="amt ${cls}">${sign} ${fmtRp(t.amount)}</td>
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('[data-edit-tx]').forEach(tr => tr.addEventListener('click', () => openTxModal(tr.dataset.editTx)));
+}
+
+function renderTransactionsTable() {
+  const wm = walletMap(), cm = catMap();
+  const q = ($('flt-search').value || '').toLowerCase();
+  const ft = $('flt-type').value;
+  const fw = $('flt-wallet').value;
+  const rows = state.transactions.filter(t => {
+    if (ft && t.type !== ft) return false;
+    if (fw && String(t.wallet_id) !== String(fw)) return false;
+    if (q && !(`${t.merchant_name} ${t.description || ''}`).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const body = $('tx-table-body');
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="8" class="empty-state">Tidak ada transaksi yang cocok dengan filter.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(t => {
+    const cls = t.type === 'income' ? 'inc' : (t.type === 'transfer' ? 'trf' : 'exp');
+    const sign = t.type === 'income' ? '+' : (t.type === 'expense' ? '-' : '⇄');
+    return `<tr>
+      <td>${esc(String(t.transaction_date || '').slice(0, 10))}</td>
+      <td><strong>${esc(t.merchant_name)}</strong><div style="font-size:11px;color:var(--dim);">${esc(t.description || '')}</div></td>
+      <td>${esc(t.wallet?.name || wm[String(t.wallet_id)]?.name || '-')}</td>
+      <td>${esc(t.category?.name || cm[String(t.category_id)]?.name || '-')}</td>
+      <td><span class="tag">${esc(t.parser_method || t.source || 'manual')} · ${esc(t.ai_confidence ?? 100)}%</span></td>
+      <td><span class="tag ${cls}">${esc(t.type)}</span></td>
+      <td style="text-align:right;" class="amt ${cls}">${sign} ${fmtRp(t.amount)}</td>
+      <td>
+        <div class="row-actions">
+          <button class="mini-btn" data-edit-tx="${t.id}">Edit</button>
+          <button class="mini-btn del" data-del-tx="${t.id}">Hapus</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+  body.querySelectorAll('[data-edit-tx]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); openTxModal(b.dataset.editTx); }));
+  body.querySelectorAll('[data-del-tx]').forEach(b => b.addEventListener('click', (e) => { e.stopPropagation(); deleteTransaction(b.dataset.delTx); }));
+}
+
+function renderReviewQueue() {
+  const box = $('review-list');
+  if (!state.reviewQueue.length) {
+    box.innerHTML = '<div class="empty-state">Antrian AI Review bersih—tidak ada transaksi ambigu yang menunggu persetujuan.</div>';
+    return;
+  }
+  box.innerHTML = state.reviewQueue.map(r => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 14px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(251,191,36,0.22);margin-bottom:9px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <strong>${esc(r.merchant_name || 'Merchant Ambigu')}</strong>
+          <span class="tag warn">AI ${esc(r.ai_confidence ?? '?')}%</span>
+          <span class="tag">${esc(r.type || 'expense')}</span>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">${esc(r.description || '')} · ${esc(String(r.transaction_date || '').slice(0, 10))}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <strong class="amt exp">${fmtRp(r.amount)}</strong>
+        <button class="mini-btn ok" data-approve="${r.id}">✓ Setujui</button>
+        <button class="mini-btn del" data-dismiss="${r.id}">✕ Tolak</button>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => handleReviewAction(b.dataset.approve, 'approve')));
+  box.querySelectorAll('[data-dismiss]').forEach(b => b.addEventListener('click', () => handleReviewAction(b.dataset.dismiss, 'dismiss')));
+}
+
+function renderWalletsAndWhitelists() {
+  const bals = computeWalletBalances();
+  const wm = walletMap();
+  $('wallets-crud-list').innerHTML = state.wallets.length ? state.wallets.map(w => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);margin-bottom:8px;">
+      <div>
+        <strong>${esc(w.name)}</strong> <span class="tag">${esc(w.provider)} · ${esc(w.type)}</span>
+        <div style="font-size:12px;color:var(--ice);margin-top:3px;">${fmtRp(bals[w.id] ?? w.initial_balance)}</div>
+      </div>
+      <button class="mini-btn del" data-del-wallet="${w.id}">Hapus</button>
+    </div>`).join('') : '<div class="empty-state">Belum ada dompet.</div>';
+
+  $('wallets-crud-list').querySelectorAll('[data-del-wallet]').forEach(b => b.addEventListener('click', () => deleteResource('wallets', b.dataset.delWallet)));
+
+  $('whitelist-crud-list').innerHTML = state.whitelists.length ? state.whitelists.map(wl => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);margin-bottom:8px;">
+      <div>
+        <strong>${esc(wl.sender_name || 'Pengirim')}</strong>
+        <div style="font-size:12px;color:var(--sage);font-family:monospace;">${esc(wl.sender_email_or_domain)}</div>
+        <div style="font-size:11px;color:var(--dim);">Dompet: ${esc(wm[String(wl.wallet_id)]?.name || wl.wallet_id || '-')}</div>
+      </div>
+      <button class="mini-btn del" data-del-wl="${wl.id}">Hapus</button>
+    </div>`).join('') : '<div class="empty-state">Belum ada sender whitelist. Tambahkan email bank (contoh: bca@bca.co.id).</div>';
+
+  $('whitelist-crud-list').querySelectorAll('[data-del-wl]').forEach(b => b.addEventListener('click', () => deleteResource('sender-whitelists', b.dataset.delWl)));
+}
+
+function renderCategoriesAndRules() {
+  const cm = catMap();
+  $('categories-list').innerHTML = state.categories.length
+    ? state.categories.map(c => `<span class="tag ${c.type === 'income' ? 'inc' : (c.type === 'transfer' ? 'trf' : '')}">${esc(c.name)}</span>`).join('')
+    : '<div class="empty-state">Belum ada kategori.</div>';
+
+  $('rules-list').innerHTML = state.merchantRules.length ? state.merchantRules.map(r => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);margin-bottom:7px;font-size:12.5px;">
+      <div><strong>${esc(r.keyword || r.pattern || r.merchant_pattern)}</strong> → <span style="color:var(--sage);">${esc(r.category?.name || cm[String(r.category_id)]?.name || '-')}</span></div>
+      <button class="mini-btn del" data-del-rule="${r.id}">Hapus</button>
+    </div>`).join('') : '<div class="empty-state">Belum ada merchant rule.</div>';
+
+  $('rules-list').querySelectorAll('[data-del-rule]').forEach(b => b.addEventListener('click', () => deleteResource('merchant-rules', b.dataset.delRule)));
+}
+
+function renderBudgetsAndSubs() {
+  const cm = catMap();
+  $('budgets-list').innerHTML = state.budgets.length ? state.budgets.map(b => {
+    const lim = Number(b.limit_amount ?? b.amount ?? 0);
+    const sp = Number(b.spent_amount ?? b.spent ?? 0);
+    const pct = lim > 0 ? Math.min(100, Math.round((sp / lim) * 100)) : 0;
+    const cls = pct >= 100 ? 'over' : (pct >= 80 ? 'warn' : '');
+    const title = b.name || b.category?.name || cm[String(b.category_id)]?.name || `Budget #${b.id}`;
+    return `<div style="padding:12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);margin-bottom:9px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+        <strong>${esc(title)}</strong>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--muted);">${fmtRp(sp)} / ${fmtRp(lim)} (${pct}%)</span>
+          <button class="mini-btn del" data-del-budget="${b.id}">Hapus</button>
+        </div>
+      </div>
+      <div class="prog-track"><div class="prog-fill ${cls}" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('') : '<div class="empty-state">Belum ada anggaran bulanan.</div>';
+  $('budgets-list').querySelectorAll('[data-del-budget]').forEach(b => b.addEventListener('click', () => deleteResource('budgets', b.dataset.delBudget)));
+
+  $('subs-list').innerHTML = state.subscriptions.length ? state.subscriptions.map(s => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:11px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);margin-bottom:8px;">
+      <div>
+        <strong>${esc(s.name || s.merchant_name)}</strong>
+        <div style="font-size:11.5px;color:var(--dim);">${esc(s.billing_cycle || s.cycle || 'monthly')} · Berikutnya: ${esc(String(s.next_billing_date || '-').slice(0, 10))}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <strong class="amt exp">${fmtRp(s.amount)}</strong>
+        <button class="mini-btn del" data-del-sub="${s.id}">Hapus</button>
+      </div>
+    </div>`).join('') : '<div class="empty-state">Belum ada langganan rutin.</div>';
+  $('subs-list').querySelectorAll('[data-del-sub]').forEach(b => b.addEventListener('click', () => deleteResource('subscriptions', b.dataset.delSub)));
+}
+
+function renderSyncLogs() {
+  const box = $('sync-logs-list');
+  box.innerHTML = state.syncLogs.length ? state.syncLogs.map(l => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);margin-bottom:7px;font-size:12px;">
+      <div>
+        <span class="tag ${l.status === 'failed' ? 'exp' : 'inc'}">${esc(l.status || 'ok')}</span>
+        <span style="margin-left:8px;color:var(--muted);">Fetched: ${esc(l.emails_fetched ?? l.processed_count ?? 0)} · Created: ${esc(l.transactions_created ?? l.created_count ?? 0)}</span>
+      </div>
+      <span style="color:var(--dim);font-size:11px;">${esc(String(l.created_at || l.synced_at || '').slice(0, 19).replace('T', ' '))}</span>
+    </div>`).join('') : '<div class="empty-state">Belum ada riwayat sync Gmail.</div>';
+}
+
+function renderApiInspector() {
+  const rows = $('api-log-rows');
+  if (!state.apiLogs.length) {
+    rows.innerHTML = '<div class="empty-state">Belum ada request API. Pasang token lalu interaksi dengan aplikasi untuk melihat lalu lintas Laravel di sini.</div>';
+    return;
+  }
+  rows.innerHTML = state.apiLogs.map((l, i) => {
+    const ok = Number(l.status) >= 200 && Number(l.status) < 300;
+    return `<div class="api-row" data-api-idx="${i}">
+      <span class="tag ${ok ? 'inc' : 'exp'}">${esc(l.method)}</span>
+      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace;">${esc(l.path)}</span>
+      <span style="color:${ok ? 'var(--sage)' : 'var(--rose)'};font-weight:600;">${esc(l.status)}</span>
+      <span style="color:var(--dim);text-align:right;">${esc(l.ms)}ms</span>
+    </div>`;
+  }).join('');
+  rows.querySelectorAll('[data-api-idx]').forEach(r => r.addEventListener('click', () => {
+    const item = state.apiLogs[Number(r.dataset.apiIdx)];
+    $('api-json-viewer').textContent = JSON.stringify(item.data, null, 2);
+  }));
+}
+
+function populateSelects() {
+  const wOpts = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)} (${esc(w.provider)})</option>`).join('');
+  const cOpts = '<option value="">Tanpa Kategori</option>' + state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('tx-wallet').innerHTML = wOpts || '<option value="">Buat dompet dulu</option>';
+  $('tx-category').innerHTML = cOpts;
+  const curW = $('flt-wallet').value;
+  $('flt-wallet').innerHTML = '<option value="">Semua Dompet</option>' + wOpts;
+  $('flt-wallet').value = curW;
+}
+
+// ============================================================================
+// 6. CRUD ACTIONS (LIVE LARAVEL + PREVIEW FALLBACK)
+// ============================================================================
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+
+function openTxModal(editId = null) {
+  populateSelects();
+  const tx = editId ? state.transactions.find(t => String(t.id) === String(editId)) : null;
+  $('tx-modal-title').textContent = tx ? 'Edit Transaksi' : 'Catat Transaksi Baru';
+  $('tx-id').value = tx ? tx.id : '';
+  $('tx-type').value = tx ? tx.type : 'expense';
+  $('tx-amount').value = tx ? tx.amount : '';
+  if (tx?.wallet_id) $('tx-wallet').value = tx.wallet_id;
+  $('tx-category').value = tx?.category_id || '';
+  $('tx-merchant').value = tx ? tx.merchant_name : '';
+  $('tx-date').value = tx ? String(tx.transaction_date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  $('tx-desc').value = tx ? (tx.description || '') : '';
+  $('tx-internal').checked = !!tx?.is_internal_transfer;
+  openModal('modal-tx');
+}
+
+async function saveTransaction() {
+  const id = $('tx-id').value;
+  const payload = {
+    wallet_id: Number($('tx-wallet').value),
+    category_id: $('tx-category').value ? Number($('tx-category').value) : null,
+    type: $('tx-type').value,
+    amount: Number($('tx-amount').value),
+    merchant_name: $('tx-merchant').value.trim(),
+    description: $('tx-desc').value.trim() || null,
+    transaction_date: $('tx-date').value,
+    is_internal_transfer: $('tx-internal').checked
+  };
+  if (!payload.wallet_id || !payload.amount || !payload.merchant_name || !payload.transaction_date) {
+    toast('Lengkapi dompet, nominal, merchant, dan tanggal.', 'err');
+    return;
+  }
+
+  if (state.mode !== 'live') {
+    if (id) {
+      const idx = state.transactions.findIndex(t => String(t.id) === String(id));
+      if (idx > -1) state.transactions[idx] = { ...state.transactions[idx], ...payload };
+    } else {
+      state.transactions.unshift({ id: Date.now(), ...payload, source: 'manual', parser_method: 'manual', ai_confidence: 100 });
+    }
+    closeModal('modal-tx'); renderAll(); toast('Tersimpan di Preview Visual', 'ok');
+    return;
+  }
+
+  try {
+    if (id) await apiFetch(`/transactions/${id}`, { method: 'PUT', body: payload });
+    else await apiFetch('/transactions', { method: 'POST', body: payload });
+    closeModal('modal-tx');
+    const res = await apiFetch('/transactions?per_page=100');
+    state.transactions = unpackList(res);
+    renderAll();
+    toast(id ? 'Transaksi diperbarui di Laravel!' : 'Transaksi dicatat ke Laravel!', 'ok');
+  } catch (err) { toast(`Gagal simpan: ${err.message}`, 'err'); }
+}
+
+async function deleteTransaction(id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  if (state.mode !== 'live') {
+    state.transactions = state.transactions.filter(t => String(t.id) !== String(id));
+    renderAll(); toast('Dihapus (Preview)', 'ok'); return;
+  }
+  try {
+    await apiFetch(`/transactions/${id}`, { method: 'DELETE' });
+    state.transactions = state.transactions.filter(t => String(t.id) !== String(id));
+    renderAll(); toast('Transaksi dihapus dari Laravel.', 'ok');
+  } catch (err) { toast(`Gagal hapus: ${err.message}`, 'err'); }
+}
+
+async function handleReviewAction(id, action) {
+  if (state.mode !== 'live') {
+    const item = state.reviewQueue.find(r => String(r.id) === String(id));
+    state.reviewQueue = state.reviewQueue.filter(r => String(r.id) !== String(id));
+    if (action === 'approve' && item) state.transactions.unshift({ ...item, review_status: 'approved' });
+    renderAll(); toast(`Item ${action === 'approve' ? 'disetujui' : 'ditolak'} (Preview)`, 'ok');
+    return;
+  }
+  try {
+    await apiFetch(`/review-queue/${id}/${action}`, { method: 'POST' });
+    const [rq, tx] = await Promise.all([apiFetch('/review-queue'), apiFetch('/transactions?per_page=100')]);
+    state.reviewQueue = unpackList(rq); state.transactions = unpackList(tx);
+    renderAll(); toast(`Item berhasil di-${action}!`, 'ok');
+  } catch (err) { toast(`Gagal ${action}: ${err.message}`, 'err'); }
+}
+
+async function deleteResource(endpoint, id) {
+  if (!confirm('Hapus item ini?')) return;
+  if (state.mode !== 'live') {
+    const map = { wallets: 'wallets', 'sender-whitelists': 'whitelists', 'merchant-rules': 'merchantRules', budgets: 'budgets', subscriptions: 'subscriptions' };
+    const k = map[endpoint];
+    if (k) state[k] = state[k].filter(x => String(x.id) !== String(id));
+    renderAll(); toast('Dihapus (Preview)', 'ok'); return;
+  }
+  try {
+    await apiFetch(`/${endpoint}/${id}`, { method: 'DELETE' });
+    await loadWorkspace();
+    toast('Berhasil dihapus.', 'ok');
+  } catch (err) { toast(`Gagal hapus: ${err.message}`, 'err'); }
+}
+
+// Generic Quick Modal Builder
+let quickSubmitHandler = null;
+function openQuickModal(title, fieldsHtml, onSubmit) {
+  $('quick-title').textContent = title;
+  $('quick-fields').innerHTML = fieldsHtml;
+  quickSubmitHandler = onSubmit;
+  openModal('modal-quick');
+}
+
+function setupQuickButtons() {
+  $('btn-add-wallet').addEventListener('click', () => {
+    openQuickModal('Tambah Dompet Baru', `
+      <div class="field full"><label>Nama Dompet</label><input class="inp" id="q-name" placeholder="BCA Utama / GoPay" /></div>
+      <div class="field"><label>Provider</label><input class="inp" id="q-prov" placeholder="BCA" /></div>
+      <div class="field"><label>Tipe</label><select class="sel" id="q-type"><option value="bank">Bank</option><option value="e_wallet">E-Wallet</option><option value="cash">Cash</option></select></div>
+      <div class="field full"><label>Saldo Awal (Rp)</label><input class="inp" id="q-bal" type="number" min="0" value="0" /></div>`,
+      async () => {
+        const body = { name: $('q-name').value.trim(), provider: $('q-prov').value.trim(), type: $('q-type').value, initial_balance: Number($('q-bal').value || 0), is_active: true };
+        if (state.mode !== 'live') { state.wallets.push({ id: Date.now(), ...body }); renderAll(); return true; }
+        await apiFetch('/wallets', { method: 'POST', body });
+        state.wallets = unpackList(await apiFetch('/wallets')); renderAll(); return true;
+      });
+  });
+
+  $('btn-add-whitelist').addEventListener('click', () => {
+    const wOpts = state.wallets.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+    openQuickModal('Tambah Sender Whitelist', `
+      <div class="field full"><label>Nama Pengirim</label><input class="inp" id="q-sname" placeholder="BCA / Mandiri / GoPay" /></div>
+      <div class="field full"><label>Email / Domain Pengirim</label><input class="inp" id="q-semail" placeholder="bca@bca.co.id" /></div>
+      <div class="field full"><label>Hubungkan ke Dompet</label><select class="sel" id="q-swid">${wOpts}</select></div>`,
+      async () => {
+        const body = { sender_name: $('q-sname').value.trim(), sender_email_or_domain: $('q-semail').value.trim(), wallet_id: Number($('q-swid').value) || null, is_active: true };
+        if (state.mode !== 'live') { state.whitelists.push({ id: Date.now(), ...body }); renderAll(); return true; }
+        await apiFetch('/sender-whitelists', { method: 'POST', body });
+        state.whitelists = unpackList(await apiFetch('/sender-whitelists')); renderAll(); return true;
+      });
+  });
+
+  $('btn-add-cat').addEventListener('click', () => {
+    openQuickModal('Tambah Kategori', `
+      <div class="field full"><label>Nama Kategori</label><input class="inp" id="q-cname" placeholder="Belanja / Kesehatan" /></div>
+      <div class="field full"><label>Tipe</label><select class="sel" id="q-ctype"><option value="expense">Expense</option><option value="income">Income</option></select></div>`,
+      async () => {
+        const body = { name: $('q-cname').value.trim(), type: $('q-ctype').value };
+        if (state.mode !== 'live') { state.categories.push({ id: Date.now(), ...body }); renderAll(); return true; }
+        await apiFetch('/categories', { method: 'POST', body });
+        state.categories = unpackList(await apiFetch('/categories')); renderAll(); return true;
+      });
+  });
+
+  $('btn-add-rule').addEventListener('click', () => {
+    const cOpts = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    openQuickModal('Tambah Merchant Rule', `
+      <div class="field full"><label>Kata Kunci Merchant</label><input class="inp" id="q-rkey" placeholder="STARBUCKS / ALFAMART" /></div>
+      <div class="field full"><label>Kategori Target</label><select class="sel" id="q-rcat">${cOpts}</select></div>`,
+      async () => {
+        const body = { keyword: $('q-rkey').value.trim(), category_id: Number($('q-rcat').value) };
+        if (state.mode !== 'live') { state.merchantRules.push({ id: Date.now(), ...body }); renderAll(); return true; }
+        await apiFetch('/merchant-rules', { method: 'POST', body });
+        state.merchantRules = unpackList(await apiFetch('/merchant-rules')); renderAll(); return true;
+      });
+  });
+
+  $('btn-add-budget').addEventListener('click', () => {
+    const cOpts = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    openQuickModal('Tambah Budget', `
+      <div class="field full"><label>Kategori</label><select class="sel" id="q-bcat">${cOpts}</select></div>
+      <div class="field full"><label>Batas Bulanan (Rp)</label><input class="inp" id="q-blim" type="number" min="1000" placeholder="500000" /></div>`,
+      async () => {
+        const body = { category_id: Number($('q-bcat').value), limit_amount: Number($('q-blim').value), amount: Number($('q-blim').value), period: 'monthly' };
+        if (state.mode !== 'live') { state.budgets.push({ id: Date.now(), ...body, spent_amount: 0 }); renderAll(); return true; }
+        await apiFetch('/budgets', { method: 'POST', body });
+        state.budgets = unpackList(await apiFetch('/budgets')); renderAll(); return true;
+      });
+  });
+
+  $('btn-add-sub').addEventListener('click', () => {
+    openQuickModal('Tambah Langganan', `
+      <div class="field full"><label>Nama Layanan</label><input class="inp" id="q-subname" placeholder="Netflix / Spotify" /></div>
+      <div class="field"><label>Biaya (Rp)</label><input class="inp" id="q-subamt" type="number" min="1000" placeholder="54000" /></div>
+      <div class="field"><label>Tanggal Tagih Berikutnya</label><input class="inp" id="q-subdate" type="date" value="${new Date().toISOString().slice(0, 10)}" /></div>`,
+      async () => {
+        const body = { name: $('q-subname').value.trim(), amount: Number($('q-subamt').value), billing_cycle: 'monthly', next_billing_date: $('q-subdate').value, is_active: true };
+        if (state.mode !== 'live') { state.subscriptions.push({ id: Date.now(), ...body }); renderAll(); return true; }
+        await apiFetch('/subscriptions', { method: 'POST', body });
+        state.subscriptions = unpackList(await apiFetch('/subscriptions')); renderAll(); return true;
+      });
+  });
+
+  $('btn-save-quick').addEventListener('click', async () => {
+    if (!quickSubmitHandler) return;
+    try {
+      await quickSubmitHandler();
+      closeModal('modal-quick');
+      toast('Data berhasil disimpan!', 'ok');
+    } catch (err) { toast(`Gagal simpan: ${err.message} (cek API Inspector)`, 'err'); }
+  });
+}
+
+// Sync, Summary, Privacy & CSV
+async function triggerSyncNow() {
+  if (state.mode !== 'live') { toast('Pasang Bearer Token dulu untuk menjalankan Sync Gmail asli.', 'info'); openConnModal(); return; }
+  toast('Menjalankan Sync Gmail...', 'info');
+  try {
+    const res = await apiFetch('/sync/now', { method: 'POST' });
+    toast(res?.message || 'Sync Gmail selesai!', 'ok');
+    await loadWorkspace();
+  } catch (err) { toast(`Sync gagal: ${err.message}`, 'err'); }
+}
+
+function openConnModal() {
+  $('conn-api-url').value = state.apiBase;
+  $('conn-token').value = state.token;
+  openModal('modal-conn');
+}
+
+function exportCSV() {
+  const wm = walletMap(), cm = catMap();
+  const header = ['Tanggal', 'Merchant', 'Dompet', 'Kategori', 'Tipe', 'Nominal', 'Deskripsi'];
+  const lines = [header.join(',')].concat(state.transactions.map(t => [
+    String(t.transaction_date || '').slice(0, 10),
+    `"${String(t.merchant_name || '').replace(/"/g, '""')}"`,
+    `"${wm[String(t.wallet_id)]?.name || ''}"`,
+    `"${cm[String(t.category_id)]?.name || ''}"`,
+    t.type, t.amount, `"${String(t.description || '').replace(/"/g, '""')}"`
+  ].join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `fintrace-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+}
+
+// ============================================================================
+// 7. BOOTSTRAP & EVENT WIRING
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  facetEngine.init();
+  setupQuickButtons();
+
+  // Auto-capture ?token= or #token= from Google OAuth redirect
+  const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const incomingToken = cleanToken(params.get('token') || hashParams.get('token'));
+  if (incomingToken) {
+    state.token = incomingToken;
+    localStorage.setItem(STORAGE_TOKEN, incomingToken);
+    history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  // Facet cursor sheen tracking on cards
+  document.addEventListener('pointermove', (e) => {
+    const slab = e.target.closest?.('.facet-slab');
+    if (!slab) return;
+    const r = slab.getBoundingClientRect();
+    slab.style.setProperty('--gx', `${e.clientX - r.left}px`);
+    slab.style.setProperty('--gy', `${e.clientY - r.top}px`);
+  });
+
+  // Tabs (Desktop + Mobile + Jump buttons)
+  const switchTab = (name) => {
+    document.querySelectorAll('.tab-btn, .m-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.view-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+  };
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.jump)));
+
+  // Facet Shatter <-> Reassemble
+  $('btn-shatter-pipe').addEventListener('click', () => facetEngine.shatter());
+  $('back-sliver-btn').addEventListener('click', () => facetEngine.reassemble());
+
+  // Header & Toolbar Controls
+  $('btn-privacy-mask').addEventListener('click', () => {
+    state.hideBalance = !state.hideBalance;
+    $('btn-privacy-mask').textContent = state.hideBalance ? '🙈 Sensor ON' : '👁 Sensor';
+    renderAll();
+  });
+  $('btn-glass-mode').addEventListener('click', () => {
+    const calm = document.body.classList.toggle('calm-mode');
+    $('btn-glass-mode').textContent = calm ? '○ Calm' : '✦ Glass 3D';
+  });
+  $('btn-add-tx').addEventListener('click', () => openTxModal());
+  $('btn-add-tx-2').addEventListener('click', () => openTxModal());
+  $('btn-save-tx').addEventListener('click', saveTransaction);
+  $('btn-open-conn').addEventListener('click', openConnModal);
+  $('btn-open-conn-2').addEventListener('click', openConnModal);
+  $('btn-sync-now').addEventListener('click', triggerSyncNow);
+  $('btn-sync-now-2').addEventListener('click', triggerSyncNow);
+  $('btn-export-csv').addEventListener('click', exportCSV);
+  $('btn-clear-wallet-filter').addEventListener('click', () => { state.selectedWalletId = null; renderOverviewWallets(); renderOverviewTransactions(); });
+  $('btn-refresh-review').addEventListener('click', loadWorkspace);
+  $('btn-refresh-logs').addEventListener('click', loadWorkspace);
+  $('btn-clear-api').addEventListener('click', () => { state.apiLogs = []; renderApiInspector(); $('api-json-viewer').textContent = '// Log dibersihkan.'; });
+
+  $('period-group').querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+    $('period-group').querySelectorAll('.seg-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.period = b.dataset.period;
+    renderCashflowChart(); renderDonutChart();
+  }));
+
+  ['flt-search', 'flt-type', 'flt-wallet'].forEach(id => $(id).addEventListener('input', renderTransactionsTable));
+  $('btn-apply-filter').addEventListener('click', renderTransactionsTable);
+
+  // Connection Modal Actions
+  $('btn-save-conn').addEventListener('click', () => {
+    state.apiBase = ($('conn-api-url').value || `${window.location.origin}/api`).trim().replace(/\/+$/, '');
+    state.token = cleanToken($('conn-token').value);
+    localStorage.setItem(STORAGE_API, state.apiBase);
+    localStorage.setItem(STORAGE_TOKEN, state.token);
+    closeModal('modal-conn');
+    loadWorkspace();
+  });
+  $('btn-use-preview').addEventListener('click', () => {
+    state.token = ''; localStorage.removeItem(STORAGE_TOKEN);
+    closeModal('modal-conn'); loadPreviewData(); toast('Beralih ke Preview Visual.', 'info');
+  });
+  const startGoogleOAuth = () => { window.open(`${state.apiBase.replace(/\/+$/, '')}/auth/google/redirect`, '_blank'); };
+  $('btn-conn-oauth').addEventListener('click', startGoogleOAuth);
+  $('btn-google-oauth').addEventListener('click', startGoogleOAuth);
+
+  // Weekly Summary, Sync Settings & Privacy Controls
+  $('btn-gen-summary').addEventListener('click', async () => {
+    if (state.mode !== 'live') { toast('Generate Weekly Summary tersedia di mode Laravel Live.', 'info'); return; }
+    try {
+      const res = await apiFetch('/weekly-summaries/generate', { method: 'POST' });
+      state.weeklySummary = res?.data || res;
+      renderWeeklySummary(); toast('Weekly Summary berhasil dibuat!', 'ok');
+    } catch (err) { toast(`Gagal generate: ${err.message}`, 'err'); }
+  });
+
+  $('btn-save-interval').addEventListener('click', async () => {
+    if (state.mode !== 'live') return toast('Mode Preview: simpan interval butuh Laravel Live.', 'info');
+    try {
+      await apiFetch('/sync-settings', { method: 'PATCH', body: { sync_interval_hours: Number($('sync-interval-inp').value || 3) } });
+      toast('Interval sync diperbarui.', 'ok');
+    } catch (err) { toast(`Gagal: ${err.message}`, 'err'); }
+  });
+
+  $('btn-revoke-gmail').addEventListener('click', async () => {
+    if (!confirm('Cabut koneksi Gmail dari akun Fintrace?')) return;
+    if (state.mode !== 'live') return toast('Hanya aktif di Laravel Live.', 'info');
+    try { await apiFetch('/privacy/revoke-gmail', { method: 'POST' }); toast('Akses Gmail dicabut.', 'ok'); loadWorkspace(); }
+    catch (err) { toast(`Gagal: ${err.message}`, 'err'); }
+  });
+
+  $('btn-delete-all').addEventListener('click', async () => {
+    if (!confirm('HAPUS SEMUA data transaksi, dompet, dan log akun ini?')) return;
+    if (state.mode !== 'live') return toast('Hanya aktif di Laravel Live.', 'info');
+    try { await apiFetch('/privacy/delete-all-data', { method: 'DELETE' }); toast('Semua data akun dihapus.', 'ok'); loadWorkspace(); }
+    catch (err) { toast(`Gagal: ${err.message}`, 'err'); }
+  });
+
+  // Close Modals & Keyboard Shortcuts
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('open'); }));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-bg.open').forEach(m => m.classList.remove('open'));
+      if (document.body.classList.contains('shattered')) facetEngine.reassemble();
+    }
+    if ((e.key === 'h' || e.key === 'H') && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      $('btn-privacy-mask').click();
+    }
+  });
+
+  loadWorkspace();
+});
+</script>
+</body>
+</html>

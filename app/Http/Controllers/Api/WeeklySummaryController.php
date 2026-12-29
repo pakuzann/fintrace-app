@@ -66,4 +66,21 @@ class WeeklySummaryController extends Controller
             'data' => $summary,
         ], 201);
     }
+    public function downloadPdf(Request $request, WeeklySummary $weeklySummary)
+    {
+        abort_unless($weeklySummary->user_id === $request->user()->id, 403, 'Unauthorized.');
+
+        $pdf = Pdf::loadView('pdf.weekly-summary', [
+            'summary' => $weeklySummary,
+            'user' => $request->user(),
+        ])->setPaper('a4', 'portrait');
+
+        $filename = sprintf(
+            'fintrace-weekly-%s-to-%s.pdf',
+            $weeklySummary->week_start_date->format('Y-m-d'),
+            $weeklySummary->week_end_date->format('Y-m-d')
+        );
+
+        return $pdf->download($filename);
+    }
 }

@@ -143,12 +143,29 @@ class GmailIngestionService
     private function extractHeaders(array $headers): array
     {
         $map = [];
+        $authResults = [];
+
         foreach ($headers as $header) {
             $name = strtolower($header['name'] ?? '');
-            if ($name !== '') {
-                $map[$name] = $header['value'] ?? '';
+            if ($name === '') {
+                continue;
             }
+
+            if ($name === 'authentication-results') {
+                $authResults[] = $header['value'] ?? '';
+                continue;
+            }
+
+            $map[$name] = $header['value'] ?? '';
         }
+
+        // Ambil header Authentication-Results dari Google (mx.google.com) jika ada,
+        // agar tidak tertimpa header internal milik gateway pengirim.
+        $googleAuth = collect($authResults)->first(
+            fn (string $value) => str_contains(strtolower($value), 'mx.google.com')
+        );
+
+        $map['authentication-results'] = $googleAuth ?? ($authResults[0] ?? '');
 
         return $map;
     }

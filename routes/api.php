@@ -56,4 +56,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('weekly-summaries', [WeeklySummaryController::class, 'index']);
     Route::get('weekly-summaries/latest', [WeeklySummaryController::class, 'latest']);
     Route::post('weekly-summaries/generate', [WeeklySummaryController::class, 'generate']);
+
+    Route::get('weekly-summaries/{weeklySummary}/pdf', [WeeklySummaryController::class, 'downloadPdf']);
 });
